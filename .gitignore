@@ -2,4 +2,5 @@
 tools/geografia-grezzo.json
 tools/geografia-cache.json
 tools/geografia-dati.json
+tools/geografia-conta-cache.json
 __pycache__/
