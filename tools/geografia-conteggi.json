@@ -1,0 +1,98 @@
+{
+ "citta": {
+  "voci": 12145,
+  "complete": 11119,
+  "per_indizio": {
+   "paese": 12140,
+   "popolazione": 11348,
+   "coordinate": 12136,
+   "fondazione": 4499,
+   "altitudine": 9648,
+   "superficie": 10170,
+   "regione": 12103,
+   "fiume_mare": 2572
+  },
+  "per_fascia": {
+   "60-oltre": {
+    "voci": 2781,
+    "complete": 2687
+   },
+   "40-59": {
+    "voci": 4246,
+    "complete": 4042
+   },
+   "30-39": {
+    "voci": 3226,
+    "complete": 2915
+   },
+   "22-29": {
+    "voci": 1892,
+    "complete": 1475
+   }
+  },
+  "indizi_mancati": []
+ },
+ "monumenti": {
+  "voci": 2071,
+  "complete": 1740,
+  "per_indizio": {
+   "paese": 2035,
+   "coordinate": 2044,
+   "costruzione": 1391,
+   "architetto": 650,
+   "stile": 753,
+   "altezza": 453,
+   "luogo": 1967,
+   "unesco": 420,
+   "lunghezza": 299,
+   "superficie": 574,
+   "regione": 1944
+  },
+  "per_fascia": {
+   "60-oltre": {
+    "voci": 336,
+    "complete": 310
+   },
+   "40-59": {
+    "voci": 711,
+    "complete": 606
+   },
+   "30-39": {
+    "voci": 1024,
+    "complete": 824
+   }
+  },
+  "indizi_mancati": []
+ },
+ "regioni": {
+  "voci": 4588,
+  "complete": 3341,
+  "per_indizio": {
+   "paese": 4555,
+   "popolazione": 3723,
+   "superficie": 4062,
+   "capoluogo": 4033,
+   "coordinate": 4441,
+   "codice": 3792
+  },
+  "per_fascia": {
+   "40-oltre": {
+    "voci": 2638,
+    "complete": 2308
+   },
+   "25-39": {
+    "voci": 1124,
+    "complete": 817
+   },
+   "15-24": {
+    "voci": 563,
+    "complete": 177
+   },
+   "10-14": {
+    "voci": 263,
+    "complete": 39
+   }
+  },
+  "indizi_mancati": []
+ }
+}
