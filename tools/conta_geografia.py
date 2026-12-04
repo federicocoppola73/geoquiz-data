@@ -35,8 +35,8 @@ CATEGORIE = {
         'fasce': [(60, 9999), (40, 59), (30, 39)],
         'indizi': {'paese': 'P17', 'coordinate': 'P625', 'costruzione': 'P571', 'architetto': 'P84', 'stile': 'P149', 'altezza': 'P2048',
                    'luogo': 'P131', 'unesco': 'P757'},
-        # completa: paese, coordinate, anno e almeno un altro tra architetto, stile, altezza
-        'completa': lambda f: f['paese'] and f['coordinate'] and f['costruzione'] and (f['architetto'] or f['stile'] or f['altezza']),
+        # completa: il paese e almeno altri 4 indizi tra coordinate, anno, architetto, stile, altezza, luogo, UNESCO
+        'completa': lambda f: f['paese'] and sum(1 for n in ('coordinate', 'costruzione', 'architetto', 'stile', 'altezza', 'luogo', 'unesco') if f[n]) >= 4,
     },
     'regioni': {
         'classi': ['Q10864048', 'Q13220204'],   # divisione amministrativa di primo livello (e di secondo livello)

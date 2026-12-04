@@ -1,27 +1,23 @@
 #!/usr/bin/env python3
-"""Fase 2 dei dati di geografia: per le voci con gli indizi completi scarica i valori veri e i nomi in 5 lingue (Wikidata, CC0).
+"""Fase 2 dei dati di geografia: per le voci con gli indizi completi scarica i valori veri e i nomi in 5 lingue (Wikidata via QLever, CC0).
 
 Prima si lancia conta_geografia.py (produce geografia-grezzo.json: elenco delle voci e dei loro indizi). Poi, dalla stessa cartella:
     python estrai_geografia.py                    # tutte le categorie
     python estrai_geografia.py --solo regioni     # citta | monumenti | regioni
-    python estrai_geografia.py --max 3000         # al massimo 3000 voci per categoria (le piu' note)
+    python estrai_geografia.py --max 5000         # al massimo 5000 voci per categoria (le piu' note)
     python estrai_geografia.py --selftest
 
-Per ogni indizio fa una richiesta semplice a gruppi di voci (niente query pesanti: se una fallisce si riprova), poi scarica i nomi
-in en/it/es/fr/de delle voci e di tutto cio' a cui rimandano (paesi, regioni, capoluoghi, architetti, stili...), piu' codice ISO e continente
-dei paesi. Si puo' interrompere e rilanciare: i risultati gia' scaricati restano in geografia-cache.json.
-Scrive geografia-dati.json.
+Per ogni categoria fa una richiesta per indizio (valori), una per i nomi delle voci in en/it/es/fr/de, una per i nomi di cio' a cui rimandano
+(paesi, regioni, capoluoghi, architetti, stili...) e una per codice ISO e continente dei paesi. Tutto resta in geografia-cache.json:
+se una richiesta fallisce basta rilanciare, riparte da li'. Scrive geografia-dati.json.
 """
 import argparse, json, os, re, sys, time, urllib.parse, urllib.request
 
-from conta_geografia import CATEGORIE
+from conta_geografia import CATEGORIE, ENDPOINT, PREFISSI, filtro, qid
 
-ENDPOINT = 'https://qlever.dev/api/wikidata'   # copia di Wikidata, molto piu' veloce del servizio ufficiale
 UA = 'GeoQuizDataBuilder/0.3 (info.fc.developer@gmail.com)'
-PREFISSI = ('PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> '
-            'PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> ')
 LINGUE = ['en', 'it', 'es', 'fr', 'de']
-GRUPPO = 150
+IN_LINGUE = 'FILTER(LANG(?l) IN (' + ', '.join(f'"{l}"' for l in LINGUE) + '))'
 
 # Come leggere il valore di ogni indizio.
 TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'superficie': 'num', 'altezza': 'num',
@@ -30,22 +26,17 @@ TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'super
         'luogo': 'entita', 'capoluogo': 'entita'}
 
 
-def sparql(q, tries=4):
+def sparql(q, tries=3):
     url = ENDPOINT + '?' + urllib.parse.urlencode({'query': PREFISSI + q})
     for n in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=600) as r:
                 return json.load(r)['results']['bindings']
         except Exception as e:
-            print(f'    tentativo {n + 1} fallito ({str(e)[:100]}); riprovo tra {8 * (n + 1)}s', file=sys.stderr)
-            time.sleep(8 * (n + 1))
+            print(f'    tentativo {n + 1} fallito ({str(e)[:100]}); riprovo tra {10 * (n + 1)}s', file=sys.stderr)
+            time.sleep(10 * (n + 1))
     return None
-
-
-def qid(uri):
-    m = re.search(r'/(Q\d+)$', uri or '')
-    return m.group(1) if m else None
 
 
 def leggi(tipo, raw):
@@ -67,65 +58,36 @@ def leggi(tipo, raw):
     return raw.strip() or None
 
 
-def gruppi(ids, n=GRUPPO):
-    ids = sorted(ids)
-    return [ids[i:i + n] for i in range(0, len(ids), n)]
-
-
-def valori_in(ids):
-    return 'VALUES ?x { ' + ' '.join('wd:' + i for i in ids) + ' }'
-
-
-def scarica_proprieta(cache, prop, ids):
-    """Per ogni gruppo di voci non ancora fatto chiede ?x wdt:prop ?v e salva i valori grezzi in cache."""
-    fatte = cache['fatto'].setdefault(prop, {})
-    valori = cache['valori'].setdefault(prop, {})
-    mancanti = [i for i in ids if i not in fatte]
-    for g in gruppi(mancanti):
-        righe = sparql(f'SELECT ?x ?v WHERE {{ {valori_in(g)} ?x wdt:{prop} ?v }}')
-        if righe is None:
-            print(f'    gruppo di {len(g)} voci saltato per {prop} (si recupera rilanciando)')
-            continue
-        for r in righe:
-            lista = valori.setdefault(qid(r['x']['value']), [])
-            if r['v']['value'] not in lista:
-                lista.append(r['v']['value'])
-        for i in g:
-            fatte[i] = 1
-        salva(cache)
-        time.sleep(1.5)
-
-
-def scarica_etichette(cache, ids):
-    fatte = cache['et_fatto']
-    et = cache['et']
-    for g in gruppi([i for i in ids if i not in fatte]):
-        langs = ', '.join(f'"{l}"' for l in LINGUE)
-        righe = sparql(f'SELECT ?x ?l WHERE {{ {valori_in(g)} ?x rdfs:label ?l FILTER(LANG(?l) IN ({langs})) }}')
-        if righe is None:
-            print(f'    gruppo di {len(g)} nomi saltato (si recupera rilanciando)')
-            continue
-        for r in righe:
-            et.setdefault(qid(r['x']['value']), {})[r['l']['xml:lang']] = r['l']['value']
-        for i in g:
-            fatte[i] = 1
-        salva(cache)
-        time.sleep(1.5)
-
-
-def salva(cache, nome=None):
-    json.dump(cache, open(nome or cache['_file'], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+def salva(cache):
+    json.dump(cache, open(cache['_file'], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
 def nuova_cache(nome):
-    if os.path.exists(nome):
-        c = json.load(open(nome, encoding='utf-8'))
-    else:
-        c = {}
-    for k in ('fatto', 'valori', 'et', 'et_fatto'):
-        c.setdefault(k, {})
+    c = json.load(open(nome, encoding='utf-8')) if os.path.exists(nome) else {}
+    c.setdefault('q', {})
     c['_file'] = nome
     return c
+
+
+def esegui(cache, chiave, query, campi):
+    """Una richiesta (o il suo risultato gia' in cache): righe come liste di valori nell'ordine di `campi`. None se fallisce."""
+    if chiave not in cache['q']:
+        print(f'  {chiave} ...', flush=True)
+        righe = sparql(query)
+        if righe is None:
+            print('    SALTATA (richiesta fallita; rilancia lo script)')
+            return None
+        cache['q'][chiave] = [[r.get(c, {}).get('value') for c in campi] for r in righe]
+        print(f'    {len(cache["q"][chiave])} righe')
+        salva(cache)
+        time.sleep(1)
+    return cache['q'][chiave]
+
+
+def aggiungi_nomi(et, righe):
+    for q, testo, lingua in righe or []:
+        if qid(q) and lingua in LINGUE:
+            et.setdefault(qid(q), {})[lingua] = testo
 
 
 def scegli(voci, cat, massimo):
@@ -134,21 +96,50 @@ def scegli(voci, cat, massimo):
     return ok[:massimo] if massimo else ok
 
 
-def costruisci(cache, categoria, scelte, cat):
+def costruisci(valori, et, scelte, cat):
     """Voci pulite di una categoria: nome, notorieta', valori letti. Scarta quelle senza nome inglese o ormai non complete."""
     out = []
     for i, v in scelte:
-        valori = {}
+        vals = {}
         for nome, prop in cat['indizi'].items():
-            letti = [x for x in (leggi(TIPO[nome], raw) for raw in cache['valori'].get(prop, {}).get(i, [])) if x is not None]
+            letti = [x for x in (leggi(TIPO[nome], raw) for raw in valori.get(prop, {}).get(i, [])) if x is not None]
             if letti:
-                valori[nome] = letti[0] if TIPO[nome] != 'entita' else letti   # le entita' possono essere piu' d'una (es. due fiumi)
-        completo = {n: bool(valori.get(n)) for n in cat['indizi']}
-        nomi = cache['et'].get(i, {})
+                vals[nome] = letti[0] if TIPO[nome] != 'entita' else letti   # le entita' possono essere piu' d'una (es. due fiumi)
+        completo = {n: bool(vals.get(n)) for n in cat['indizi']}
+        nomi = et.get(i, {})
         if 'en' not in nomi or not cat['completa'](completo):
             continue
-        out.append({'i': i, 'l': v['links'], 'n': nomi, 'v': valori})
+        out.append({'i': i, 'l': v['links'], 'n': nomi, 'v': vals})
     return out
+
+
+def categoria(cache, nome, cat, scelte, et_entita, paesi_k):
+    """Scarica e costruisce una categoria. Restituisce le voci pulite (o None se manca qualcosa di essenziale)."""
+    sel = {i for i, _ in scelte}
+    base = filtro(cat)
+    valori = {}
+    for ind, prop in cat['indizi'].items():
+        righe = esegui(cache, f'{nome}:{prop}', f'SELECT ?x ?v WHERE {{ {base} ?x wdt:{prop} ?v }}', ['x', 'v'])
+        if righe is None:
+            return None
+        dest = valori.setdefault(prop, {})
+        for x, v in righe:
+            if qid(x) in sel and v is not None:
+                dest.setdefault(qid(x), []).append(v)
+    et = {}
+    righe = esegui(cache, f'{nome}:nomi', f'SELECT ?x ?l (LANG(?l) AS ?lang) WHERE {{ {base} ?x rdfs:label ?l {IN_LINGUE} }}', ['x', 'l', 'lang'])
+    if righe is None:
+        return None
+    aggiungi_nomi(et, righe)
+    for ind, prop in cat['indizi'].items():
+        if TIPO[ind] == 'entita':
+            aggiungi_nomi(et_entita, esegui(cache, f'{nome}:nomi-{prop}', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ {base} ?x wdt:{prop} ?e . ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang']))
+    if 'paese' in cat['indizi']:
+        for e, iso, k in esegui(cache, f'{nome}:paesi', f'SELECT DISTINCT ?e ?iso ?k WHERE {{ {base} ?x wdt:P17 ?e . ?e wdt:P297 ?iso . OPTIONAL {{ ?e wdt:P30 ?k }} }}', ['e', 'iso', 'k']) or []:
+            if qid(e):
+                paesi_k.setdefault(qid(e), {'c': iso, 'k': qid(k)})
+        aggiungi_nomi(et_entita, esegui(cache, f'{nome}:nomi-continenti', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ {base} ?x wdt:P17 ?c . ?c wdt:P30 ?e . ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang']))
+    return costruisci(valori, et, scelte, cat)
 
 
 def main(argv=None):
@@ -157,93 +148,83 @@ def main(argv=None):
     ap.add_argument('--grezzo', default='geografia-grezzo.json')
     ap.add_argument('--cache', default='geografia-cache.json')
     ap.add_argument('--out', default='geografia-dati.json')
-    ap.add_argument('--max', type=int, default=0, help='al massimo N voci per categoria (le piu\' note); 0 = tutte')
+    ap.add_argument('--max', type=int, default=0, help="al massimo N voci per categoria (le piu' note); 0 = tutte")
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
     grezzo = json.load(open(a.grezzo, encoding='utf-8'))
     cache = nuova_cache(a.cache)
-    risultato, riferiti = {}, set()
+    risultato, et_entita, paesi_k = {}, {}, {}
     for nome, cat in CATEGORIE.items():
         if a.solo and a.solo != nome or nome not in grezzo:
             continue
         scelte = scegli(grezzo[nome], cat, a.max)
         print(f'\n== {nome}: {len(scelte)} voci complete ==')
-        ids = [i for i, _ in scelte]
-        for ind, prop in cat['indizi'].items():
-            print(f'  {ind} ({prop}) ...', flush=True)
-            scarica_proprieta(cache, prop, ids)
-        scarica_etichette(cache, ids)
-        risultato[nome] = costruisci(cache, nome, scelte, cat)
-        for voce in risultato[nome]:
-            for ind, val in voce['v'].items():
-                if TIPO[ind] == 'entita':
-                    riferiti.update(val)
-        print(f'  {len(risultato[nome])} voci pronte')
-    print(f'\n== nomi di {len(riferiti)} luoghi, persone e stili collegati ==')
-    scarica_etichette(cache, riferiti)
-    paesi = {p for cat in risultato.values() for v in cat for p in v['v'].get('paese', [])}
-    print(f'== codice ISO e continente di {len(paesi)} paesi ==')
-    scarica_proprieta(cache, 'P297', paesi)
-    scarica_proprieta(cache, 'P30', paesi)
-    continenti = {leggi('entita', r) for p in paesi for r in cache['valori'].get('P30', {}).get(p, [])}
-    scarica_etichette(cache, continenti - {None})
+        voci = categoria(cache, nome, cat, scelte, et_entita, paesi_k)
+        if voci is None:
+            print('  CATEGORIA NON COMPLETATA: rilancia lo script')
+            continue
+        risultato[nome] = voci
+        print(f'  {len(voci)} voci pronte')
+    riferiti = {q for voci in risultato.values() for v in voci for ind, val in v['v'].items() if TIPO[ind] == 'entita' for q in val}
+    continenti = {p['k'] for p in paesi_k.values() if p['k']}
     entita = {}
-    for q in riferiti | paesi | continenti:
-        if q in cache['et']:
-            e = {'n': cache['et'][q]}
-            iso = cache['valori'].get('P297', {}).get(q)
-            cont = [leggi('entita', r) for r in cache['valori'].get('P30', {}).get(q, [])]
-            if iso:
-                e['c'] = iso[0]
-            if cont and cont[0]:
-                e['k'] = cont[0]
+    for q in riferiti | set(paesi_k) | continenti:
+        if q in et_entita:
+            e = {'n': et_entita[q]}
+            if paesi_k.get(q, {}).get('c'):
+                e['c'] = paesi_k[q]['c']
+            if paesi_k.get(q, {}).get('k'):
+                e['k'] = paesi_k[q]['k']
             entita[q] = e
     json.dump({'creato': time.strftime('%Y-%m-%d'), 'fonte': 'Wikidata (CC0 1.0), https://www.wikidata.org', 'voci': risultato, 'entita': entita},
               open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('\nRIASSUNTO')
     for nome, voci in risultato.items():
         print(f'  {nome}: {len(voci)} voci')
+    print(f'  {len(entita)} luoghi, persone e stili collegati')
     print(f'Salvato {a.out}')
 
 
 def selftest():
-    assert leggi('anno', '1889-03-31T00:00:00Z') == 1889 and leggi('anno', '-0044-03-15T00:00:00Z') == -44
-    assert leggi('num', '2148271') == 2148271 and leggi('num', '12.456') == 12.46 and leggi('num', 'x') is None
-    assert leggi('punto', 'Point(2.3522 48.8566)') == [48.857, 2.352] and leggi('punto', 'POINT(11.254167 43.771389)') == [43.771, 11.254] and leggi('num', '360603.0') == 360603 and leggi('punto', 'boh') is None
+    assert leggi('anno', '1889-03-31T00:00:00Z') == 1889 and leggi('anno', '-0300-01-01T00:00:00Z') == -300
+    assert leggi('num', '2148271') == 2148271 and leggi('num', '12.456') == 12.46 and leggi('num', 'x') is None and leggi('num', '360603.0') == 360603
+    assert leggi('punto', 'POINT(11.254167 43.771389)') == [43.771, 11.254] and leggi('punto', 'boh') is None
     assert leggi('entita', 'http://www.wikidata.org/entity/Q142') == 'Q142' and leggi('entita', 'http://x/y') is None
-    assert gruppi(['Q3', 'Q1', 'Q2'], 2) == [['Q1', 'Q2'], ['Q3']]
-    # Giro completo con Wikidata finto: una regione con tutti gli indizi, una senza capoluogo.
+    # Giro completo con QLever finto: una regione con tutti gli indizi, una senza capoluogo.
     cat = CATEGORIE['regioni']
-    dati = {'P17': {'Q1': 'http://www.wikidata.org/entity/Q38', 'Q2': 'http://www.wikidata.org/entity/Q38'},
-            'P1082': {'Q1': '4000000', 'Q2': '1000'}, 'P2046': {'Q1': '23000.5', 'Q2': '10'},
-            'P36': {'Q1': 'http://www.wikidata.org/entity/Q2044'}, 'P625': {'Q1': 'Point(11.0 43.5)'}, 'P300': {'Q1': 'IT-52'},
-            'P297': {'Q38': 'IT'}, 'P30': {'Q38': 'http://www.wikidata.org/entity/Q46'}}
+    E = 'http://www.wikidata.org/entity/'
+    dati = {'P17': [('Q1', E + 'Q38'), ('Q2', E + 'Q38')], 'P1082': [('Q1', '4000000.0'), ('Q2', '1000')], 'P2046': [('Q1', '23000.5'), ('Q2', '10')],
+            'P36': [('Q1', E + 'Q2044')], 'P625': [('Q1', 'POINT(11.0 43.5)')], 'P300': [('Q1', 'IT-52')]}
     nomi = {'Q1': {'en': 'Tuscany', 'it': 'Toscana'}, 'Q2': {'en': 'Foo'}, 'Q38': {'en': 'Italy', 'it': 'Italia'}, 'Q2044': {'en': 'Florence'}, 'Q46': {'en': 'Europe'}}
 
-    def finto(q):
+    def riga(**kv):
+        return {k: ({'value': E + v} if k in ('x', 'e', 'k') else {'value': v}) for k, v in kv.items()}
+
+    def finto(q, tries=3):
         if 'rdfs:label' in q:
-            ids = re.findall(r'wd:(Q\d+)', q)
-            return [{'x': {'value': 'http://www.wikidata.org/entity/' + i}, 'l': {'value': t, 'xml:lang': l}} for i in ids for l, t in nomi.get(i, {}).items()]
-        prop = re.search(r'wdt:(P\d+)', q).group(1)
-        ids = re.findall(r'wd:(Q\d+)', q)
-        return [{'x': {'value': 'http://www.wikidata.org/entity/' + i}, 'v': {'value': dati[prop][i]}} for i in ids if i in dati.get(prop, {})]
+            chi = nomi if '?x rdfs:label' in q else {k: v for k, v in nomi.items() if k in ('Q38', 'Q2044', 'Q46')}
+            var = 'x' if '?x rdfs:label' in q else 'e'
+            return [{**riga(**{var: i}), 'l': {'value': t}, 'lang': {'value': l}} for i, d in chi.items() for l, t in d.items()]
+        if 'wdt:P297' in q:
+            return [{**riga(e='Q38'), 'iso': {'value': 'IT'}, **riga(k='Q46')}]
+        p = re.search(r'\?x wdt:(P\d+) \?v', q).group(1)
+        return [{'x': {'value': E + i}, 'v': {'value': v}} for i, v in dati[p]]
     globals()['sparql'] = finto
     globals()['time'] = type('T', (), {'sleep': staticmethod(lambda s: None), 'strftime': staticmethod(time.strftime)})
     cache = nuova_cache('/tmp/geo-selftest-cache.json')
     cache['_file'] = '/tmp/geo-selftest-cache.json'
-    voci = {'Q1': {'nome': 'Tuscany', 'links': 150, **{n: True for n in cat['indizi']}},
-            'Q2': {'nome': 'Foo', 'links': 20, **{n: n in ('paese', 'popolazione', 'superficie') for n in cat['indizi']}}}
+    voci = {'Q1': {'nome': '', 'links': 150, **{n: True for n in cat['indizi']}},
+            'Q2': {'nome': '', 'links': 20, **{n: n in ('paese', 'popolazione', 'superficie') for n in cat['indizi']}}}
     scelte = scegli(voci, cat, 0)
     assert [i for i, _ in scelte] == ['Q1']
-    for prop in cat['indizi'].values():
-        scarica_proprieta(cache, prop, ['Q1', 'Q2'])
-    scarica_etichette(cache, ['Q1', 'Q2'])
-    out = costruisci(cache, 'regioni', scelte, cat)
+    et_entita, paesi_k = {}, {}
+    out = categoria(cache, 'regioni', cat, scelte, et_entita, paesi_k)
     assert len(out) == 1 and out[0]['i'] == 'Q1' and out[0]['v']['popolazione'] == 4000000 and out[0]['v']['superficie'] == 23000.5
     assert out[0]['v']['paese'] == ['Q38'] and out[0]['v']['capoluogo'] == ['Q2044'] and out[0]['v']['coordinate'] == [43.5, 11.0], out
-    assert out[0]['n']['it'] == 'Toscana'
+    assert out[0]['n']['it'] == 'Toscana' and et_entita['Q38']['it'] == 'Italia' and et_entita['Q46']['en'] == 'Europe'
+    assert paesi_k == {'Q38': {'c': 'IT', 'k': 'Q46'}}, paesi_k
     os.remove('/tmp/geo-selftest-cache.json')
     print('ok')
 
