@@ -20,7 +20,7 @@ LINGUE = ['en', 'it', 'es', 'fr', 'de']
 IN_LINGUE = 'FILTER(LANG(?l) IN (' + ', '.join(f'"{l}"' for l in LINGUE) + '))'
 
 # Come leggere il valore di ogni indizio.
-TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'superficie': 'num', 'altezza': 'num',
+TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'superficie': 'num', 'altezza': 'num', 'lunghezza': 'num',
         'fondazione': 'anno', 'costruzione': 'anno', 'codice': 'testo', 'unesco': 'testo',
         'paese': 'entita', 'regione': 'entita', 'fiume_mare': 'entita', 'architetto': 'entita', 'stile': 'entita',
         'luogo': 'entita', 'capoluogo': 'entita'}
@@ -178,6 +178,10 @@ def main(argv=None):
             if paesi_k.get(q, {}).get('k'):
                 e['k'] = paesi_k[q]['k']
             entita[q] = e
+    if os.path.exists(a.out):   # con --solo si aggiorna soltanto cio' che e' stato rifatto, il resto resta com'era
+        prima = json.load(open(a.out, encoding='utf-8'))
+        risultato = {**prima['voci'], **risultato}
+        entita = {**prima['entita'], **entita}
     json.dump({'creato': time.strftime('%Y-%m-%d'), 'fonte': 'Wikidata (CC0 1.0), https://www.wikidata.org', 'voci': risultato, 'entita': entita},
               open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('\nRIASSUNTO')

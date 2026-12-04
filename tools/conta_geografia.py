@@ -33,10 +33,11 @@ CATEGORIE = {
     'monumenti': {
         'classi': ['Q811979', 'Q4989906', 'Q570116'],   # struttura architettonica, monumento, attrazione turistica
         'fasce': [(60, 9999), (40, 59), (30, 39)],
+        # luogo = dove si trova (di solito la citta'); regione = un livello sopra (regione o provincia); misure: altezza, lunghezza o superficie
         'indizi': {'paese': 'P17', 'coordinate': 'P625', 'costruzione': 'P571', 'architetto': 'P84', 'stile': 'P149', 'altezza': 'P2048',
-                   'luogo': 'P131', 'unesco': 'P757'},
-        # completa: il paese e almeno altri 4 indizi tra coordinate, anno, architetto, stile, altezza, luogo, UNESCO
-        'completa': lambda f: f['paese'] and sum(1 for n in ('coordinate', 'costruzione', 'architetto', 'stile', 'altezza', 'luogo', 'unesco') if f[n]) >= 4,
+                   'luogo': 'P131', 'unesco': 'P757', 'lunghezza': 'P2043', 'superficie': 'P2046', 'regione': 'P131/wdt:P131'},
+        # completa: il paese e almeno altri 4 indizi tra coordinate, anno, architetto, stile, misure, luogo, regione, UNESCO
+        'completa': lambda f: f['paese'] and sum(1 for n in ('coordinate', 'costruzione', 'architetto', 'stile', 'altezza', 'lunghezza', 'superficie', 'luogo', 'regione', 'unesco') if f[n]) >= 4,
     },
     'regioni': {
         'classi': ['Q10864048', 'Q13220204'],   # divisione amministrativa di primo livello (e di secondo livello)

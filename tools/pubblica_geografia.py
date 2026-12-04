@@ -58,7 +58,7 @@ def pulisci(d):
                    'sup': ('superficie', 'v'), 'r': ('regione', 'lista'), 'm': ('fiume_mare', 'lista')}
     out['citta'] = [voce(v, campi_citta) for v in d['voci']['citta'] if v['v']['popolazione'] >= POP_MINIMA_CITTA or v['l'] >= 60]
     campi_monumenti = {'p': ('paese', 'uno'), 'pos': ('coordinate', 'v'), 'a': ('costruzione', 'v'), 'arch': ('architetto', 'lista'), 'st': ('stile', 'lista'),
-                       'h': ('altezza', 'v'), 'dove': ('luogo', 'lista'), 'u': ('unesco', 'v')}
+                       'h': ('altezza', 'v'), 'len': ('lunghezza', 'v'), 'sup': ('superficie', 'v'), 'dove': ('luogo', 'lista'), 'reg': ('regione', 'lista'), 'u': ('unesco', 'v')}
     out['monumenti'] = [voce(v, campi_monumenti) for v in d['voci']['monumenti']]
     campi_regioni = {'p': ('paese', 'uno'), 'pop': ('popolazione', 'v'), 'sup': ('superficie', 'v'), 'cap': ('capoluogo', 'lista'), 'pos': ('coordinate', 'v'),
                      'cod': ('codice', 'v')}
