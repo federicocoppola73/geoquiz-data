@@ -7,7 +7,7 @@ Uso (dal proprio computer, serve Internet; solo libreria standard di Python 3.9+
     python conta_geografia.py --selftest
 
 Wikidata interrompe le query che durano piu' di 60 secondi, quindi il lavoro e' diviso in richieste piccole:
-  1. per ogni classe (citta', capitale, castello, regione...) l'elenco delle voci con abbastanza pagine Wikipedia (piu' pagine = piu' noto);
+  1. per ogni classe (citta', capitale, castello, regione...) l'elenco delle voci, a pagine di 20000, tenendo quelle con abbastanza pagine Wikipedia (piu' pagine = piu' noto);
   2. per ogni indizio (popolazione, anno, architetto...) quali di quelle voci lo hanno, a gruppi di 400 voci.
 Tutto quello che scarica resta in geografia-conta-cache.json: se si interrompe o una richiesta fallisce basta rilanciare, riparte da li'.
 Scrive geografia-conteggi.json (riassunto) e geografia-grezzo.json (le voci, per estrai_geografia.py).
@@ -71,11 +71,19 @@ def soglia(cat):
     return min(lo for lo, _ in cat['fasce'])
 
 
-def query_classe(classe, minimo, con_sottoclassi=True):
-    """Istanze di una classe (e delle sue sottoclassi dirette) con almeno `minimo` pagine Wikipedia. L'ordine e' forzato: prima la classe."""
-    via = 'wdt:P31/wdt:P279?' if con_sottoclassi else 'wdt:P31'
-    return ('SELECT ?x ?links WHERE { hint:Query hint:optimizer "None" . '
-            f'?x {via} wd:{classe} . ?x wikibase:sitelinks ?links . FILTER(?links >= {minimo}) }}')
+PAGINA = 20000     # voci per richiesta
+CLASSI_PER_RICHIESTA = 60
+
+
+def query_sottoclassi(classe):
+    return f'SELECT ?c WHERE {{ ?c wdt:P279 wd:{classe} }}'
+
+
+def query_pagina(classi, minimo, da):
+    """Una pagina di istanze di un gruppo di classi: prima un elenco ordinato e limitato (veloce), poi le pagine Wikipedia solo per quelle."""
+    valori = ' '.join('wd:' + c for c in classi)
+    return ('SELECT ?x ?links WHERE { { SELECT DISTINCT ?x WHERE { VALUES ?c { ' + valori + ' } ?x wdt:P31 ?c } '
+            f'ORDER BY ?x LIMIT {PAGINA} OFFSET {da} }} ?x wikibase:sitelinks ?links . FILTER(?links >= {minimo}) }}')
 
 
 def query_proprieta(prop, ids):
@@ -94,22 +102,50 @@ def nuova_cache(nome):
     return c
 
 
+def voci_della_classe(classe, minimo):
+    """Voci con almeno `minimo` pagine Wikipedia che sono istanze della classe o di una sua sottoclasse diretta (None se una richiesta fallisce)."""
+    righe = sparql(query_sottoclassi(classe), tries=2)
+    classi = [classe] + sorted({qid(r['c']['value']) for r in (righe or []) if qid(r['c']['value'])} - {classe})
+    voci = {}
+    for k in range(0, len(classi), CLASSI_PER_RICHIESTA):
+        gruppo = classi[k:k + CLASSI_PER_RICHIESTA]
+        da = 0
+        while True:
+            righe = sparql(query_pagina(gruppo, minimo, da), tries=2)
+            if righe is None:
+                return None
+            # La pagina di Wikidata e' lunga PAGINA voci *prima* del filtro sulle pagine Wikipedia: va avanti finche' ne arrivano di nuove o c'e' altro.
+            for r in righe:
+                if qid(r['x']['value']):
+                    voci[qid(r['x']['value'])] = int(r['links']['value'])
+            print(f'      classi {k + 1}-{k + len(gruppo)} di {len(classi)}, da {da}: {len(voci)} voci finora', flush=True)
+            da += PAGINA
+            if not sparql_ha_altro(gruppo, da):
+                break
+            time.sleep(1.5)
+    return voci
+
+
+def sparql_ha_altro(gruppo, da):
+    """C'e' ancora qualcosa dopo l'offset `da`? (richiesta minima: una sola riga)"""
+    valori = ' '.join('wd:' + c for c in gruppo)
+    righe = sparql('SELECT DISTINCT ?x WHERE { { SELECT DISTINCT ?x WHERE { VALUES ?c { ' + valori + f' }} ?x wdt:P31 ?c }} ORDER BY ?x LIMIT 1 OFFSET {da} }}', tries=2)
+    return bool(righe)
+
+
 def elenca(cache, nome, cat):
-    """Passo 1: voci di ogni classe. Se la query con le sottoclassi va in timeout riprova solo con la classe esatta."""
+    """Passo 1: voci di ogni classe."""
     liste = cache['liste'].setdefault(nome, {})
     for classe in cat['classi']:
         if classe in liste:
             continue
         print(f'  classe {classe} ...', flush=True)
-        righe = sparql(query_classe(classe, soglia(cat)), tries=2)
-        if righe is None:
-            print('    timeout: riprovo solo con la classe esatta (senza sottoclassi)')
-            righe = sparql(query_classe(classe, soglia(cat), False), tries=2)
-        if righe is None:
-            print('    SALTATA (timeout anche cosi\')')
+        voci = voci_della_classe(classe, soglia(cat))
+        if voci is None:
+            print('    SALTATA (richiesta fallita; rilancia lo script)')
             continue
-        liste[classe] = {qid(r['x']['value']): int(r['links']['value']) for r in righe if qid(r['x']['value'])}
-        print(f'    {len(liste[classe])} voci')
+        liste[classe] = voci
+        print(f'    {len(voci)} voci')
         salva(cache)
         time.sleep(2)
     voci = {}
@@ -188,20 +224,26 @@ def main(argv=None):
 
 def selftest():
     cat = CATEGORIE['regioni']
-    q = query_classe('Q10864048', 10)
-    assert q.index('wd:Q10864048') < q.index('wikibase:sitelinks') and 'FILTER(?links >= 10)' in q and 'wdt:P31/wdt:P279?' in q, q
-    assert 'wdt:P279' not in query_classe('Q515', 22, False)
-    assert 'VALUES ?x { wd:Q1 wd:Q2 }' in query_proprieta('P1082', ['Q1', 'Q2'])
+    q = query_pagina(['Q1', 'Q2'], 10, 40000)
+    assert 'VALUES ?c { wd:Q1 wd:Q2 }' in q and 'LIMIT 20000 OFFSET 40000' in q and 'FILTER(?links >= 10)' in q and 'wdt:P279' not in q, q
+    assert 'wd:Q5' in query_sottoclassi('Q5') and 'VALUES ?x { wd:Q1 wd:Q2 }' in query_proprieta('P1082', ['Q1', 'Q2'])
     assert soglia(cat) == 10 and soglia(CATEGORIE['citta']) == 22
 
     ent = lambda i: {'value': 'http://www.wikidata.org/entity/' + i}
-    liste = {'Q10864048': {'Q1': 150, 'Q3': 12}, 'Q13220204': {'Q1': 150, 'Q4': 30}}
+    istanze = {'Q10864048': {'Q1': 150, 'Q3': 12}, 'Q13220204': {'Q4': 30}, 'Q777': {'Q1': 150}}     # Q777 e' una sottoclasse di Q10864048
+    sotto = {'Q10864048': ['Q777'], 'Q13220204': []}
     ha = {'P17': {'Q1', 'Q3', 'Q4'}, 'P1082': {'Q1', 'Q4'}, 'P2046': {'Q1', 'Q4'}, 'P36': {'Q1'}, 'P625': {'Q1'}, 'P300': set()}
 
     def finto(q, tries=3):
-        if 'wikibase:sitelinks' in q:
-            c = re.search(r'wd:(Q\d+) \. \?x wikibase', q).group(1)
-            return [{'x': ent(i), 'links': {'value': str(l)}} for i, l in liste[c].items()]
+        if 'wdt:P279' in q:
+            return [{'c': ent(c)} for c in sotto[re.search(r'wd:(Q\d+) \}', q).group(1)]]
+        if 'wdt:P31' in q:
+            classi = re.search(r'VALUES \?c \{ ([^}]*) \}', q).group(1).replace('wd:', '').split()
+            da = int(re.search(r'OFFSET (\d+)', q).group(1))
+            tutte = sorted({i: l for c in classi for i, l in istanze[c].items()}.items())
+            if 'LIMIT 1 ' in q:
+                return [{'x': ent(i)} for i, _ in tutte[da:da + 1]]
+            return [{'x': ent(i), 'links': {'value': str(l)}} for i, l in tutte[da:da + 20000]]
         p = re.search(r'wdt:(P\d+)', q).group(1)
         return [{'x': ent(i)} for i in re.findall(r'wd:(Q\d+)', q) if i in ha[p]]
     globals()['sparql'] = finto
