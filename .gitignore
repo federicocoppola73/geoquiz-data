@@ -1,6 +1,5 @@
 # File di lavoro degli script (pesanti, si rigenerano): non vanno su GitHub
 tools/geografia-grezzo.json
 tools/geografia-cache.json
-tools/geografia-dati.json
 tools/geografia-cache-conteggio.json
 __pycache__/
