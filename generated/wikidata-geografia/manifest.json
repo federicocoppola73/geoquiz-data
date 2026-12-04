@@ -1,13 +1,13 @@
 {
- "versione": "145d164d18da",
+ "versione": "3788125d63ae",
  "creato": "2026-12-04",
  "fonte": "Wikidata (CC0 1.0), https://www.wikidata.org",
  "voci": {
   "citta": 10776,
-  "monumenti": 1511,
+  "monumenti": 3141,
   "regioni": 3294
  },
- "paesi": 209,
+ "paesi": 212,
  "file": [
   {
    "nome": "citta.json",
@@ -16,8 +16,8 @@
   },
   {
    "nome": "monumenti.json",
-   "byte": 331601,
-   "sha256": "89c62ebe22cffa6973a01c68baf3aa5da972513a985befb68049ae7b664fdf65"
+   "byte": 688598,
+   "sha256": "86d82348ed1d1e9752f5cf18785914c5d9e89201be02a04df4ca5ea94676ef9b"
   },
   {
    "nome": "regioni.json",
@@ -26,8 +26,8 @@
   },
   {
    "nome": "nomi.json",
-   "byte": 1054906,
-   "sha256": "ceb925a91462e6c45bfb5e47b37cc71b2edfd6feb452a97918a8cfeef026e974"
+   "byte": 1164283,
+   "sha256": "4f656e4de5f54f6e4027e6dd0c78407ab501dccda4ca7e2f131b358df31690e7"
   }
  ]
 }
