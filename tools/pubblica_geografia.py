@@ -59,7 +59,10 @@ def pulisci(d):
     out['citta'] = [voce(v, campi_citta) for v in d['voci']['citta'] if v['v']['popolazione'] >= POP_MINIMA_CITTA or v['l'] >= 60]
     campi_monumenti = {'p': ('paese', 'uno'), 'pos': ('coordinate', 'v'), 'a': ('costruzione', 'v'), 'arch': ('architetto', 'lista'), 'st': ('stile', 'lista'),
                        'h': ('altezza', 'v'), 'len': ('lunghezza', 'v'), 'sup': ('superficie', 'v'), 'dove': ('luogo', 'lista'), 'reg': ('regione', 'lista'), 'u': ('unesco', 'v')}
-    out['monumenti'] = [voce(v, campi_monumenti) for v in d['voci']['monumenti']]
+    # fuori i monumenti che in realta' sono citta' o stati (es. Vaticano, citta' termali): sono gia' tra le citta'
+    citta_ids = {v['i'] for v in d['voci']['citta']}
+    out['monumenti'] = [voce(v, campi_monumenti) for v in d['voci']['monumenti']
+                        if v['i'] not in citta_ids and v['i'] not in paesi_iso and v['i'] not in unici(v['v'].get('paese'), 9)]
     campi_regioni = {'p': ('paese', 'uno'), 'pop': ('popolazione', 'v'), 'sup': ('superficie', 'v'), 'cap': ('capoluogo', 'lista'), 'pos': ('coordinate', 'v'),
                      'cod': ('codice', 'v')}
     # fuori gli stati veri e propri e le regioni che coincidono con il proprio paese

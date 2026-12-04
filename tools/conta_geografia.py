@@ -31,7 +31,9 @@ CATEGORIE = {
         'completa': lambda f: f['paese'] and f['coordinate'] and f['popolazione'] and (f['fondazione'] or f['altitudine'] or f['superficie']),
     },
     'monumenti': {
-        'classi': ['Q811979', 'Q4989906', 'Q570116'],   # struttura architettonica, monumento, attrazione turistica
+        # classi da monumento (non "struttura architettonica" o "attrazione turistica": troppo larghe, fanno entrare stadi, aeroporti, strade e citta')
+        'classi': ['Q4989906', 'Q23413', 'Q16560', 'Q2977', 'Q16970', 'Q32815', 'Q44539', 'Q34627', 'Q12518', 'Q12280', 'Q11303', 'Q179700',
+                   'Q839954', 'Q57821', 'Q109607', 'Q5003624', 'Q12323', 'Q42948', 'Q12284', 'Q33506', 'Q1081138'],
         'fasce': [(60, 9999), (40, 59), (30, 39)],
         # luogo = dove si trova (di solito la citta'); regione = un livello sopra (regione o provincia); misure: altezza, lunghezza o superficie
         'indizi': {'paese': 'P17', 'coordinate': 'P625', 'costruzione': 'P571', 'architetto': 'P84', 'stile': 'P149', 'altezza': 'P2048',
@@ -142,6 +144,7 @@ def main(argv=None):
     ap.add_argument('--out', default='geografia-conteggi.json')
     ap.add_argument('--grezzo', default='geografia-grezzo.json')
     ap.add_argument('--cache', default='geografia-cache-conteggio.json')
+    ap.add_argument('--ricomincia', action='store_true', help="scarta quanto gia' scaricato per le categorie scelte (dopo aver cambiato le classi)")
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
@@ -153,6 +156,9 @@ def main(argv=None):
         if a.solo and a.solo != nome:
             continue
         print(f'\n== {nome} ==')
+        if a.ricomincia:
+            cache['voci'].pop(nome, None)
+            cache['prop'].pop(nome, None)
         voci = elenca(cache, nome, cat)
         if voci is None:
             print('  ELENCO NON RIUSCITO: rilancia lo script')

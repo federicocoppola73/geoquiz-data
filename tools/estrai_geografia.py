@@ -149,6 +149,7 @@ def main(argv=None):
     ap.add_argument('--cache', default='geografia-cache.json')
     ap.add_argument('--out', default='geografia-dati.json')
     ap.add_argument('--max', type=int, default=0, help="al massimo N voci per categoria (le piu' note); 0 = tutte")
+    ap.add_argument('--ricomincia', action='store_true', help="scarta quanto gia' scaricato per le categorie scelte (dopo aver rifatto il conteggio)")
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
@@ -159,6 +160,9 @@ def main(argv=None):
     for nome, cat in CATEGORIE.items():
         if a.solo and a.solo != nome or nome not in grezzo:
             continue
+        if a.ricomincia:
+            for chiave in [k for k in cache['q'] if k.startswith(nome + ':')]:
+                del cache['q'][chiave]
         scelte = scegli(grezzo[nome], cat, a.max)
         print(f'\n== {nome}: {len(scelte)} voci complete ==')
         voci = categoria(cache, nome, cat, scelte, et_entita, paesi_k)
