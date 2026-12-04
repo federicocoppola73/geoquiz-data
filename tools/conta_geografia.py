@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-"""Quante citta', monumenti e regioni del mondo hanno gli indizi per un quiz? (Wikidata, CC0)
+"""Quante citta', monumenti e regioni del mondo hanno gli indizi per un quiz? (dati di Wikidata, CC0)
 
 Uso (dal proprio computer, serve Internet; solo libreria standard di Python 3.9+):
     python conta_geografia.py                 # tutte e tre le categorie
     python conta_geografia.py --solo citta    # citta | monumenti | regioni
     python conta_geografia.py --selftest
 
-Wikidata interrompe le query che durano piu' di 60 secondi, quindi il lavoro e' diviso in richieste piccole:
-  1. per ogni classe (citta', capitale, castello, regione...) l'elenco delle voci, a pagine di 20000, tenendo quelle con abbastanza pagine Wikipedia (piu' pagine = piu' noto);
-  2. per ogni indizio (popolazione, anno, architetto...) quali di quelle voci lo hanno, a gruppi di 400 voci.
-Tutto quello che scarica resta in geografia-conta-cache.json: se si interrompe o una richiesta fallisce basta rilanciare, riparte da li'.
+Le richieste vanno a QLever (https://qlever.dev, copia di Wikidata aggiornata ogni tanto, molto piu' veloce del servizio ufficiale che
+interrompe queste query dopo 60 secondi). Per ogni categoria: una richiesta con l'elenco delle voci (con il numero di pagine Wikipedia:
+piu' pagine = piu' noto) e una per ogni indizio (popolazione, anno, architetto...) con le voci che lo hanno.
+Tutto quello che scarica resta in geografia-cache-conteggio.json: se una richiesta fallisce basta rilanciare, riparte da li'.
 Scrive geografia-conteggi.json (riassunto) e geografia-grezzo.json (le voci, per estrai_geografia.py).
 """
 import argparse, json, os, re, sys, time, urllib.parse, urllib.request
 
-ENDPOINT = 'https://query.wikidata.org/sparql'
-UA = 'GeoQuizDataBuilder/0.2 (info.fc.developer@gmail.com)'
-GRUPPO = 400
+ENDPOINT = 'https://qlever.dev/api/wikidata'
+UA = 'GeoQuizDataBuilder/0.3 (info.fc.developer@gmail.com)'
+PREFISSI = ('PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> '
+            'PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> ')
 
-# Ogni categoria: classi Wikidata (si prendono le istanze della classe e delle sue sottoclassi dirette), soglia di pagine Wikipedia
-# (minimo delle fasce), fasce per il riassunto, indizi (nome -> proprieta') e regola per "completa".
+# Ogni categoria: classi Wikidata (si prendono le istanze della classe e di tutte le sue sottoclassi), fasce di pagine Wikipedia
+# (la piu' bassa e' la soglia), indizi (nome -> proprieta') e regola per "completa".
 CATEGORIE = {
     'citta': {
-        'classi': ['Q515', 'Q1549591', 'Q5119', 'Q1637706', 'Q200250', 'Q747074', 'Q484170', 'Q262166', 'Q2074737', 'Q3957'],
+        'classi': ['Q515', 'Q1549591', 'Q5119', 'Q1637706', 'Q200250'],   # citta', grande citta', capitale, citta' con milioni di abitanti, metropoli
         'fasce': [(60, 9999), (40, 59), (30, 39), (22, 29)],
         'indizi': {'paese': 'P17', 'popolazione': 'P1082', 'coordinate': 'P625', 'fondazione': 'P571', 'altitudine': 'P2044',
                    'superficie': 'P2046', 'regione': 'P131', 'fiume_mare': 'P206'},
@@ -30,8 +31,7 @@ CATEGORIE = {
         'completa': lambda f: f['paese'] and f['coordinate'] and f['popolazione'] and (f['fondazione'] or f['altitudine'] or f['superficie']),
     },
     'monumenti': {
-        'classi': ['Q570116', 'Q4989906', 'Q839954', 'Q16560', 'Q23413', 'Q2977', 'Q16970', 'Q44539', 'Q12518', 'Q12280', 'Q11303', 'Q179700',
-                   'Q1081138', 'Q9259'],
+        'classi': ['Q811979', 'Q4989906', 'Q570116'],   # struttura architettonica, monumento, attrazione turistica
         'fasce': [(60, 9999), (40, 59), (30, 39)],
         'indizi': {'paese': 'P17', 'coordinate': 'P625', 'costruzione': 'P571', 'architetto': 'P84', 'stile': 'P149', 'altezza': 'P2048',
                    'luogo': 'P131', 'unesco': 'P757'},
@@ -39,7 +39,7 @@ CATEGORIE = {
         'completa': lambda f: f['paese'] and f['coordinate'] and f['costruzione'] and (f['architetto'] or f['stile'] or f['altezza']),
     },
     'regioni': {
-        'classi': ['Q10864048', 'Q13220204'],   # divisione amministrativa di primo (e di secondo) livello, con le sottoclassi dirette
+        'classi': ['Q10864048', 'Q13220204'],   # divisione amministrativa di primo livello (e di secondo livello)
         'fasce': [(40, 9999), (25, 39), (15, 24), (10, 14)],
         'indizi': {'paese': 'P17', 'popolazione': 'P1082', 'superficie': 'P2046', 'capoluogo': 'P36', 'coordinate': 'P625', 'codice': 'P300'},
         # completa: paese, popolazione, superficie e capoluogo
@@ -49,15 +49,14 @@ CATEGORIE = {
 
 
 def sparql(q, tries=3):
-    data = urllib.parse.urlencode({'query': q}).encode()
+    url = ENDPOINT + '?' + urllib.parse.urlencode({'query': PREFISSI + q})
     for n in range(tries):
         try:
-            req = urllib.request.Request(ENDPOINT + '?format=json', data=data, headers={
-                'User-Agent': UA, 'Accept': 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded'})
-            with urllib.request.urlopen(req, timeout=100) as r:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
+            with urllib.request.urlopen(req, timeout=300) as r:
                 return json.load(r)['results']['bindings']
         except Exception as e:
-            print(f'    tentativo {n + 1} fallito ({str(e)[:80]}); riprovo tra {10 * (n + 1)}s', file=sys.stderr)
+            print(f'    tentativo {n + 1} fallito ({str(e)[:100]}); riprovo tra {10 * (n + 1)}s', file=sys.stderr)
             time.sleep(10 * (n + 1))
     return None
 
@@ -71,23 +70,18 @@ def soglia(cat):
     return min(lo for lo, _ in cat['fasce'])
 
 
-PAGINA = 20000     # voci per richiesta
-CLASSI_PER_RICHIESTA = 60
+def filtro(cat):
+    """Parte comune: voci delle classi della categoria (con le sottoclassi) e con abbastanza pagine Wikipedia."""
+    classi = ' '.join('wd:' + c for c in cat['classi'])
+    return f'VALUES ?c {{ {classi} }} ?x wdt:P31/wdt:P279* ?c . ?x wikibase:sitelinks ?links . FILTER(?links >= {soglia(cat)})'
 
 
-def query_sottoclassi(classe):
-    return f'SELECT ?c WHERE {{ ?c wdt:P279 wd:{classe} }}'
+def query_voci(cat):
+    return f'SELECT DISTINCT ?x ?links WHERE {{ {filtro(cat)} }}'
 
 
-def query_pagina(classi, minimo, da):
-    """Una pagina di istanze di un gruppo di classi: prima un elenco ordinato e limitato (veloce), poi le pagine Wikipedia solo per quelle."""
-    valori = ' '.join('wd:' + c for c in classi)
-    return ('SELECT ?x ?links WHERE { { SELECT DISTINCT ?x WHERE { VALUES ?c { ' + valori + ' } ?x wdt:P31 ?c } '
-            f'ORDER BY ?x LIMIT {PAGINA} OFFSET {da} }} ?x wikibase:sitelinks ?links . FILTER(?links >= {minimo}) }}')
-
-
-def query_proprieta(prop, ids):
-    return 'SELECT DISTINCT ?x WHERE { VALUES ?x { ' + ' '.join('wd:' + i for i in ids) + f' }} ?x wdt:{prop} ?v }}'
+def query_proprieta(cat, prop):
+    return f'SELECT DISTINCT ?x WHERE {{ {filtro(cat)} ?x wdt:{prop} ?v }}'
 
 
 def salva(cache):
@@ -96,97 +90,49 @@ def salva(cache):
 
 def nuova_cache(nome):
     c = json.load(open(nome, encoding='utf-8')) if os.path.exists(nome) else {}
-    c.setdefault('liste', {})
+    c.setdefault('voci', {})
     c.setdefault('prop', {})
     c['_file'] = nome
     return c
 
 
-def voci_della_classe(classe, minimo):
-    """Voci con almeno `minimo` pagine Wikipedia che sono istanze della classe o di una sua sottoclasse diretta (None se una richiesta fallisce)."""
-    righe = sparql(query_sottoclassi(classe), tries=2)
-    classi = [classe] + sorted({qid(r['c']['value']) for r in (righe or []) if qid(r['c']['value'])} - {classe})
-    voci = {}
-    for k in range(0, len(classi), CLASSI_PER_RICHIESTA):
-        gruppo = classi[k:k + CLASSI_PER_RICHIESTA]
-        da = 0
-        while True:
-            righe = sparql(query_pagina(gruppo, minimo, da), tries=2)
-            if righe is None:
-                return None
-            # La pagina di Wikidata e' lunga PAGINA voci *prima* del filtro sulle pagine Wikipedia: va avanti finche' ne arrivano di nuove o c'e' altro.
-            for r in righe:
-                if qid(r['x']['value']):
-                    voci[qid(r['x']['value'])] = int(r['links']['value'])
-            print(f'      classi {k + 1}-{k + len(gruppo)} di {len(classi)}, da {da}: {len(voci)} voci finora', flush=True)
-            da += PAGINA
-            if not sparql_ha_altro(gruppo, da):
-                break
-            time.sleep(1.5)
-    return voci
-
-
-def sparql_ha_altro(gruppo, da):
-    """C'e' ancora qualcosa dopo l'offset `da`? (richiesta minima: una sola riga)"""
-    valori = ' '.join('wd:' + c for c in gruppo)
-    righe = sparql('SELECT DISTINCT ?x WHERE { { SELECT DISTINCT ?x WHERE { VALUES ?c { ' + valori + f' }} ?x wdt:P31 ?c }} ORDER BY ?x LIMIT 1 OFFSET {da} }}', tries=2)
-    return bool(righe)
-
-
 def elenca(cache, nome, cat):
-    """Passo 1: voci di ogni classe."""
-    liste = cache['liste'].setdefault(nome, {})
-    for classe in cat['classi']:
-        if classe in liste:
-            continue
-        print(f'  classe {classe} ...', flush=True)
-        voci = voci_della_classe(classe, soglia(cat))
-        if voci is None:
-            print('    SALTATA (richiesta fallita; rilancia lo script)')
-            continue
-        liste[classe] = voci
-        print(f'    {len(voci)} voci')
+    if nome not in cache['voci']:
+        print('  elenco delle voci ...', flush=True)
+        righe = sparql(query_voci(cat))
+        if righe is None:
+            return None
+        cache['voci'][nome] = {qid(r['x']['value']): int(r['links']['value']) for r in righe if qid(r['x']['value'])}
         salva(cache)
-        time.sleep(2)
-    voci = {}
-    for classe in liste.values():
-        voci.update(classe)
-    return voci, [c for c in cat['classi'] if c not in liste]
+    return cache['voci'][nome]
 
 
-def controlla_indizi(cache, nome, cat, voci):
-    """Passo 2: per ogni indizio, quali voci lo hanno. Restituisce {id: {indizio: bool}} e gli indizi con gruppi mancanti."""
+def controlla_indizi(cache, nome, cat):
+    """Per ogni indizio le voci che lo hanno. Restituisce {indizio: set di id} e gli indizi non riusciti."""
     fatti = cache['prop'].setdefault(nome, {})
-    incompleti = set()
-    ids = sorted(voci)
+    mancati = []
     for ind, prop in cat['indizi'].items():
-        has = fatti.setdefault(prop, {})
-        mancanti = [i for i in ids if i not in has]
-        if mancanti:
-            print(f'  indizio {ind} ({prop}): {len(mancanti)} voci da controllare ...', flush=True)
-        for k in range(0, len(mancanti), GRUPPO):
-            g = mancanti[k:k + GRUPPO]
-            righe = sparql(query_proprieta(prop, g))
+        if prop not in fatti:
+            print(f'  indizio {ind} ({prop}) ...', flush=True)
+            righe = sparql(query_proprieta(cat, prop))
             if righe is None:
-                incompleti.add(ind)
-                print(f'    gruppo saltato per {ind}')
+                mancati.append(ind)
+                print('    SALTATO (richiesta fallita)')
                 continue
-            ce = {qid(r['x']['value']) for r in righe}
-            for i in g:
-                has[i] = i in ce
+            fatti[prop] = sorted({qid(r['x']['value']) for r in righe} - {None})
             salva(cache)
-            time.sleep(1.5)
-    flag = {i: {ind: bool(fatti.get(prop, {}).get(i)) for ind, prop in cat['indizi'].items()} for i in ids}
-    return flag, sorted(incompleti)
+            time.sleep(1)
+    return {ind: set(fatti.get(prop, [])) for ind, prop in cat['indizi'].items()}, mancati
 
 
-def riassunto(voci, flag, cat):
+def riassunto(voci, ha, cat):
+    flag = {i: {n: i in ha[n] for n in cat['indizi']} for i in voci}
     ok = {i for i in voci if cat['completa'](flag[i])}
-    out = {'voci': len(voci), 'complete': len(ok), 'per_indizio': {n: sum(1 for i in voci if flag[i][n]) for n in cat['indizi']}, 'per_fascia': {}}
+    out = {'voci': len(voci), 'complete': len(ok), 'per_indizio': {n: sum(1 for i in voci if i in ha[n]) for n in cat['indizi']}, 'per_fascia': {}}
     for lo, hi in cat['fasce']:
         sel = [i for i, l in voci.items() if lo <= l <= hi]
         out['per_fascia'][f'{lo}-{hi if hi < 9999 else "oltre"}'] = {'voci': len(sel), 'complete': sum(1 for i in sel if i in ok)}
-    return out
+    return out, flag
 
 
 def main(argv=None):
@@ -194,7 +140,7 @@ def main(argv=None):
     ap.add_argument('--solo', choices=list(CATEGORIE))
     ap.add_argument('--out', default='geografia-conteggi.json')
     ap.add_argument('--grezzo', default='geografia-grezzo.json')
-    ap.add_argument('--cache', default='geografia-conta-cache.json')
+    ap.add_argument('--cache', default='geografia-cache-conteggio.json')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
@@ -206,9 +152,13 @@ def main(argv=None):
         if a.solo and a.solo != nome:
             continue
         print(f'\n== {nome} ==')
-        voci, classi_saltate = elenca(cache, nome, cat)
-        flag, indizi_incompleti = controlla_indizi(cache, nome, cat, voci)
-        riass[nome] = dict(riassunto(voci, flag, cat), classi_saltate=classi_saltate, indizi_incompleti=indizi_incompleti)
+        voci = elenca(cache, nome, cat)
+        if voci is None:
+            print('  ELENCO NON RIUSCITO: rilancia lo script')
+            continue
+        ha, mancati = controlla_indizi(cache, nome, cat)
+        riass[nome], flag = riassunto(voci, ha, cat)
+        riass[nome]['indizi_mancati'] = mancati
         grezzo[nome] = {i: {'nome': '', 'links': l, **flag[i]} for i, l in voci.items()}
         print(f"  {riass[nome]['voci']} voci, {riass[nome]['complete']} con gli indizi completi")
     json.dump(riass, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
@@ -217,44 +167,37 @@ def main(argv=None):
     for nome, r in riass.items():
         print(f"  {nome}: {r['voci']} voci, {r['complete']} con gli indizi completi; per indizio {r['per_indizio']}")
         print(f"    per fascia: {r['per_fascia']}")
-        if r['classi_saltate'] or r['indizi_incompleti']:
-            print('    DA RIFARE (rilancia lo script): classi saltate', r['classi_saltate'], '- indizi incompleti', r['indizi_incompleti'])
+        if r['indizi_mancati']:
+            print('    DA RIFARE (rilancia lo script): indizi mancati', r['indizi_mancati'])
     print(f'Salvati {a.out} e {a.grezzo}')
 
 
 def selftest():
     cat = CATEGORIE['regioni']
-    q = query_pagina(['Q1', 'Q2'], 10, 40000)
-    assert 'VALUES ?c { wd:Q1 wd:Q2 }' in q and 'LIMIT 20000 OFFSET 40000' in q and 'FILTER(?links >= 10)' in q and 'wdt:P279' not in q, q
-    assert 'wd:Q5' in query_sottoclassi('Q5') and 'VALUES ?x { wd:Q1 wd:Q2 }' in query_proprieta('P1082', ['Q1', 'Q2'])
+    q = query_voci(cat)
+    assert 'wdt:P31/wdt:P279* ?c' in q and 'VALUES ?c { wd:Q10864048 wd:Q13220204 }' in q and 'FILTER(?links >= 10)' in q, q
+    assert query_proprieta(cat, 'P1082').endswith('?x wdt:P1082 ?v }')
     assert soglia(cat) == 10 and soglia(CATEGORIE['citta']) == 22
 
     ent = lambda i: {'value': 'http://www.wikidata.org/entity/' + i}
-    istanze = {'Q10864048': {'Q1': 150, 'Q3': 12}, 'Q13220204': {'Q4': 30}, 'Q777': {'Q1': 150}}     # Q777 e' una sottoclasse di Q10864048
-    sotto = {'Q10864048': ['Q777'], 'Q13220204': []}
-    ha = {'P17': {'Q1', 'Q3', 'Q4'}, 'P1082': {'Q1', 'Q4'}, 'P2046': {'Q1', 'Q4'}, 'P36': {'Q1'}, 'P625': {'Q1'}, 'P300': set()}
+    voci_finte = {'Q1': 150, 'Q3': 12, 'Q4': 30}
+    ha_finto = {'P17': {'Q1', 'Q3', 'Q4'}, 'P1082': {'Q1', 'Q4'}, 'P2046': {'Q1', 'Q4'}, 'P36': {'Q1'}, 'P625': {'Q1'}, 'P300': set()}
 
     def finto(q, tries=3):
-        if 'wdt:P279' in q:
-            return [{'c': ent(c)} for c in sotto[re.search(r'wd:(Q\d+) \}', q).group(1)]]
-        if 'wdt:P31' in q:
-            classi = re.search(r'VALUES \?c \{ ([^}]*) \}', q).group(1).replace('wd:', '').split()
-            da = int(re.search(r'OFFSET (\d+)', q).group(1))
-            tutte = sorted({i: l for c in classi for i, l in istanze[c].items()}.items())
-            if 'LIMIT 1 ' in q:
-                return [{'x': ent(i)} for i, _ in tutte[da:da + 1]]
-            return [{'x': ent(i), 'links': {'value': str(l)}} for i, l in tutte[da:da + 20000]]
-        p = re.search(r'wdt:(P\d+)', q).group(1)
-        return [{'x': ent(i)} for i in re.findall(r'wd:(Q\d+)', q) if i in ha[p]]
+        if 'wikibase:sitelinks' in q and 'wdt:P1' not in q.split('FILTER')[1] and '?v }' not in q:
+            return [{'x': ent(i), 'links': {'value': str(l)}} for i, l in voci_finte.items()]
+        p = re.search(r'\?x wdt:(P\d+) \?v', q).group(1)
+        return [{'x': ent(i)} for i in ha_finto[p]]
     globals()['sparql'] = finto
     globals()['time'] = type('T', (), {'sleep': staticmethod(lambda s: None)})
     cache = nuova_cache('/tmp/geo-conta-selftest.json')
     cache['_file'] = '/tmp/geo-conta-selftest.json'
-    voci, saltate = elenca(cache, 'regioni', cat)
-    assert voci == {'Q1': 150, 'Q3': 12, 'Q4': 30} and saltate == [], (voci, saltate)
-    flag, incompleti = controlla_indizi(cache, 'regioni', cat, voci)
-    assert incompleti == [] and cat['completa'](flag['Q1']) and not cat['completa'](flag['Q3']) and not cat['completa'](flag['Q4'])
-    r = riassunto(voci, flag, cat)
+    voci = elenca(cache, 'regioni', cat)
+    assert voci == voci_finte
+    ha, mancati = controlla_indizi(cache, 'regioni', cat)
+    assert mancati == []
+    r, flag = riassunto(voci, ha, cat)
+    assert cat['completa'](flag['Q1']) and not cat['completa'](flag['Q3']) and not cat['completa'](flag['Q4'])
     assert r['voci'] == 3 and r['complete'] == 1 and r['per_fascia']['40-oltre'] == {'voci': 1, 'complete': 1}, r
     assert r['per_fascia']['10-14'] == {'voci': 1, 'complete': 0}, r
     os.remove('/tmp/geo-conta-selftest.json')

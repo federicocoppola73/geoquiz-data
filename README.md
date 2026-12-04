@@ -8,7 +8,7 @@ L'app è in `geoquiz-app`.
 Dalla cartella `tools`:
 
 1. `python conta_geografia.py` — conta quante voci hanno gli indizi e salva `geografia-conteggi.json` (riassunto) e `geografia-grezzo.json` (elenco delle voci).
-   Fa tante richieste piccole (Wikidata interrompe quelle oltre i 60 secondi) e conserva tutto in `geografia-conta-cache.json`: se qualcosa fallisce basta rilanciarlo e riparte da dove era arrivato.
+   Usa QLever (qlever.dev, copia di Wikidata molto più veloce del servizio ufficiale, che interrompe queste query oltre i 60 secondi): una richiesta per l'elenco delle voci e una per ogni indizio. Conserva tutto in `geografia-cache-conteggio.json`: se qualcosa fallisce basta rilanciarlo e riparte da dove era arrivato.
    Opzione `--solo citta|monumenti|regioni` per rifare una sola categoria.
 2. `python estrai_geografia.py` — scarica i valori veri degli indizi e i nomi in en/it/es/fr/de; salva `geografia-dati.json`.
    Opzioni: `--solo ...`, `--max 3000` (le 3000 voci più note per categoria). Si può interrompere e rilanciare: `geografia-cache.json` conserva quanto già scaricato.

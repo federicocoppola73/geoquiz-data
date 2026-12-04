@@ -16,8 +16,10 @@ import argparse, json, os, re, sys, time, urllib.parse, urllib.request
 
 from conta_geografia import CATEGORIE
 
-ENDPOINT = 'https://query.wikidata.org/sparql'
-UA = 'GeoQuizDataBuilder/0.1 (info.fc.developer@gmail.com)'
+ENDPOINT = 'https://qlever.dev/api/wikidata'   # copia di Wikidata, molto piu' veloce del servizio ufficiale
+UA = 'GeoQuizDataBuilder/0.3 (info.fc.developer@gmail.com)'
+PREFISSI = ('PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wdt: <http://www.wikidata.org/prop/direct/> '
+            'PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> ')
 LINGUE = ['en', 'it', 'es', 'fr', 'de']
 GRUPPO = 150
 
@@ -29,15 +31,14 @@ TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'super
 
 
 def sparql(q, tries=4):
-    data = urllib.parse.urlencode({'query': q}).encode()
+    url = ENDPOINT + '?' + urllib.parse.urlencode({'query': PREFISSI + q})
     for n in range(tries):
         try:
-            req = urllib.request.Request(ENDPOINT + '?format=json', data=data, headers={
-                'User-Agent': UA, 'Accept': 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded'})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
+            with urllib.request.urlopen(req, timeout=300) as r:
                 return json.load(r)['results']['bindings']
         except Exception as e:
-            print(f'    tentativo {n + 1} fallito ({str(e)[:80]}); riprovo tra {8 * (n + 1)}s', file=sys.stderr)
+            print(f'    tentativo {n + 1} fallito ({str(e)[:100]}); riprovo tra {8 * (n + 1)}s', file=sys.stderr)
             time.sleep(8 * (n + 1))
     return None
 
@@ -61,7 +62,7 @@ def leggi(tipo, raw):
             return None
         return int(v) if v == int(v) else round(v, 2)
     if tipo == 'punto':
-        m = re.match(r'^Point\(\s*(-?[\d.eE+-]+)\s+(-?[\d.eE+-]+)\s*\)$', raw)
+        m = re.match(r'^Point\(\s*(-?[\d.eE+-]+)\s+(-?[\d.eE+-]+)\s*\)$', raw, re.I)
         return [round(float(m.group(2)), 3), round(float(m.group(1)), 3)] if m else None   # [latitudine, longitudine]
     return raw.strip() or None
 
@@ -210,7 +211,7 @@ def main(argv=None):
 def selftest():
     assert leggi('anno', '1889-03-31T00:00:00Z') == 1889 and leggi('anno', '-0044-03-15T00:00:00Z') == -44
     assert leggi('num', '2148271') == 2148271 and leggi('num', '12.456') == 12.46 and leggi('num', 'x') is None
-    assert leggi('punto', 'Point(2.3522 48.8566)') == [48.857, 2.352] and leggi('punto', 'boh') is None
+    assert leggi('punto', 'Point(2.3522 48.8566)') == [48.857, 2.352] and leggi('punto', 'POINT(11.254167 43.771389)') == [43.771, 11.254] and leggi('num', '360603.0') == 360603 and leggi('punto', 'boh') is None
     assert leggi('entita', 'http://www.wikidata.org/entity/Q142') == 'Q142' and leggi('entita', 'http://x/y') is None
     assert gruppi(['Q3', 'Q1', 'Q2'], 2) == [['Q1', 'Q2'], ['Q3']]
     # Giro completo con Wikidata finto: una regione con tutti gli indizi, una senza capoluogo.
