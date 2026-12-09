@@ -36,6 +36,9 @@ CATEGORIE = {
         'classi': ['Q4989906', 'Q23413', 'Q16560', 'Q2977', 'Q16970', 'Q32815', 'Q44539', 'Q34627', 'Q12518', 'Q12280', 'Q11303', 'Q179700',
                    'Q839954', 'Q57821', 'Q109607', 'Q5003624', 'Q12323', 'Q42948', 'Q12284', 'Q33506', 'Q1081138'],
         'fasce': [(60, 9999), (40, 59), (30, 39)],
+        # tipologia mostrata come indizio: la prima che corrisponde, dalla piu' specifica alla piu' generica (una cattedrale e' anche una chiesa)
+        'tipi': ['Q12280', 'Q11303', 'Q12518', 'Q2977', 'Q32815', 'Q34627', 'Q44539', 'Q16970', 'Q23413', 'Q16560', 'Q57821', 'Q42948', 'Q12323',
+                 'Q12284', 'Q179700', 'Q33506', 'Q5003624', 'Q109607', 'Q839954', 'Q1081138', 'Q4989906'],
         # luogo = dove si trova (di solito la citta'); regione = un livello sopra (regione o provincia); misure: altezza, lunghezza o superficie
         'indizi': {'paese': 'P17', 'coordinate': 'P625', 'costruzione': 'P571', 'architetto': 'P84', 'stile': 'P149', 'altezza': 'P2048',
                    'luogo': 'P131', 'unesco': 'P757', 'lunghezza': 'P2043', 'superficie': 'P2046', 'regione': 'P131/wdt:P131'},
@@ -247,6 +250,7 @@ def selftest():
     assert query_proprieta(cat, 'P1082').endswith('?x wdt:P1082 ?v }')
     assert soglia(cat) == 10 and soglia(CATEGORIE['citta']) == 22
 
+    assert set(CATEGORIE['monumenti']['tipi']) == set(CATEGORIE['monumenti']['classi']) and len(CATEGORIE['monumenti']['tipi']) == 21
     for nome in GRUPPI['natura']:
         c = CATEGORIE[nome]
         assert c['classi'] and c['fasce'] and c['indizi'] and soglia(c) == min(lo for lo, _ in c['fasce']), nome

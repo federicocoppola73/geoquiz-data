@@ -13,7 +13,7 @@ se una richiesta fallisce basta rilanciare, riparte da li'. Scrive geografia-dat
 """
 import argparse, json, os, re, sys, time, urllib.parse, urllib.request
 
-from conta_geografia import CATEGORIE, ENDPOINT, GRUPPI, PREFISSI, filtro, qid, selezionate
+from conta_geografia import CATEGORIE, ENDPOINT, GRUPPI, PREFISSI, filtro, qid, selezionate, soglia
 
 UA = 'GeoQuizDataBuilder/0.3 (info.fc.developer@gmail.com)'
 LINGUE = ['en', 'it', 'es', 'fr', 'de']
@@ -25,7 +25,7 @@ TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'super
         'sorgente': 'entita', 'foce': 'entita', 'catena': 'entita', 'emissario': 'entita', 'arcipelago': 'entita',
         'fondazione': 'anno', 'costruzione': 'anno', 'codice': 'testo', 'unesco': 'testo',
         'paese': 'entita', 'regione': 'entita', 'fiume_mare': 'entita', 'architetto': 'entita', 'stile': 'entita',
-        'luogo': 'entita', 'capoluogo': 'entita'}
+        'luogo': 'entita', 'capoluogo': 'entita', 'tipo': 'entita'}
 
 
 def sparql(q, tries=3):
@@ -98,7 +98,7 @@ def scegli(voci, cat, massimo):
     return ok[:massimo] if massimo else ok
 
 
-def costruisci(valori, et, scelte, cat):
+def costruisci(valori, et, scelte, cat, tipi=None):
     """Voci pulite di una categoria: nome, notorieta', valori letti. Scarta quelle senza nome inglese o ormai non complete."""
     out = []
     for i, v in scelte:
@@ -108,6 +108,8 @@ def costruisci(valori, et, scelte, cat):
             if letti:
                 vals[nome] = letti[0] if TIPO[nome] != 'entita' else letti   # le entita' possono essere piu' d'una (es. due fiumi)
         completo = {n: bool(vals.get(n)) for n in cat['indizi']}
+        if tipi and i in tipi:
+            vals['tipo'] = [tipi[i]]   # calcolato, non e' una proprieta': non conta per "completa"
         nomi = et.get(i, {})
         if 'en' not in nomi or not cat['completa'](completo):
             continue
@@ -141,7 +143,22 @@ def categoria(cache, nome, cat, scelte, et_entita, paesi_k):
             if qid(e):
                 paesi_k.setdefault(qid(e), {'c': iso, 'k': qid(k)})
         aggiungi_nomi(et_entita, esegui(cache, f'{nome}:nomi-continenti', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ {base} ?x wdt:P17 ?c . ?c wdt:P30 ?e . ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang']))
-    return costruisci(valori, et, scelte, cat)
+    tipi = {}
+    if 'tipi' in cat:
+        # la tipologia: per ogni classe (dalla piu' specifica) le voci che ne sono istanze; vince la prima che corrisponde
+        for classe in cat['tipi']:
+            righe = esegui(cache, f'{nome}:tipo-{classe}', f'SELECT DISTINCT ?x WHERE {{ VALUES ?c {{ wd:{classe} }} ?x wdt:P31/wdt:P279* ?c . ?x wikibase:sitelinks ?links . FILTER(?links >= {soglia(cat)}) }}', ['x'])
+            if righe is None:
+                return None
+            for (x,) in righe:
+                if qid(x) in sel:
+                    tipi.setdefault(qid(x), classe)
+        elenco = ' '.join('wd:' + c for c in cat['tipi'])
+        righe = esegui(cache, f'{nome}:nomi-tipi', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ VALUES ?e {{ {elenco} }} ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang'])
+        if righe is None:
+            return None
+        aggiungi_nomi(et_entita, righe)
+    return costruisci(valori, et, scelte, cat, tipi)
 
 
 def main(argv=None):
