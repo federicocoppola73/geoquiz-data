@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Quante citta', monumenti e regioni del mondo hanno gli indizi per un quiz? (dati di Wikidata, CC0)
+"""Quante citta', monumenti, regioni e luoghi naturali del mondo hanno gli indizi per un quiz? (dati di Wikidata, CC0)
 
 Uso (dal proprio computer, serve Internet; solo libreria standard di Python 3.9+):
     python conta_geografia.py                 # tutte e tre le categorie
-    python conta_geografia.py --solo citta    # citta | monumenti | regioni
+    python conta_geografia.py --solo citta    # citta | monumenti | regioni | montagne | vulcani | laghi | fiumi | isole | deserti | cascate
+    python conta_geografia.py --solo natura   # le sette categorie di geografia fisica insieme
     python conta_geografia.py --selftest
 
 Le richieste vanno a QLever (https://qlever.dev, copia di Wikidata aggiornata ogni tanto, molto piu' veloce del servizio ufficiale che
@@ -48,7 +49,66 @@ CATEGORIE = {
         # completa: paese, popolazione, superficie e capoluogo
         'completa': lambda f: f['paese'] and f['popolazione'] and f['superficie'] and f['capoluogo'],
     },
+
+    # --- Geografia fisica (quarta sfida "Natura ID"): una categoria per tipo di luogo; l'app le fonde in un'unica sfida ---
+    'montagne': {
+        'classi': ['Q8502'],   # montagna
+        'fasce': [(50, 9999), (35, 49), (25, 34), (18, 24), (12, 17)],
+        'indizi': {'paese': 'P17', 'coordinate': 'P625', 'altitudine': 'P2044', 'prominenza': 'P2660', 'catena': 'P4552', 'regione': 'P131'},
+        # completa: paese, altitudine e almeno un altro tra prominenza, catena, regione
+        'completa': lambda f: f['paese'] and f['coordinate'] and f['altitudine'] and (f['prominenza'] or f['catena'] or f['regione']),
+    },
+    'vulcani': {
+        'classi': ['Q8072'],   # vulcano
+        'fasce': [(30, 9999), (20, 29), (12, 19)],
+        'indizi': {'paese': 'P17', 'coordinate': 'P625', 'altitudine': 'P2044', 'prominenza': 'P2660', 'catena': 'P4552', 'regione': 'P131'},
+        'completa': lambda f: f['paese'] and f['coordinate'] and f['altitudine'] and (f['prominenza'] or f['catena'] or f['regione']),
+    },
+    'laghi': {
+        'classi': ['Q23397'],   # lago
+        'fasce': [(40, 9999), (30, 39), (22, 29), (15, 21), (12, 14)],
+        'indizi': {'paese': 'P17', 'coordinate': 'P625', 'superficie': 'P2046', 'profondita': 'P4511', 'altitudine': 'P2044', 'emissario': 'P201', 'regione': 'P131'},
+        # completa: paese, superficie e almeno un altro tra profondita', altitudine, emissario
+        'completa': lambda f: f['paese'] and f['coordinate'] and f['superficie'] and (f['profondita'] or f['altitudine'] or f['emissario']),
+    },
+    'fiumi': {
+        'classi': ['Q4022'],   # fiume
+        'fasce': [(50, 9999), (35, 49), (25, 34), (18, 24), (12, 17)],
+        'indizi': {'paese': 'P17', 'coordinate': 'P625', 'lunghezza': 'P2043', 'bacino': 'P2053', 'portata': 'P2225', 'sorgente': 'P885', 'foce': 'P403'},
+        # completa: paese, lunghezza e almeno un altro tra foce, sorgente, bacino, portata
+        'completa': lambda f: f['paese'] and f['coordinate'] and f['lunghezza'] and (f['foce'] or f['sorgente'] or f['bacino'] or f['portata']),
+    },
+    'isole': {
+        'classi': ['Q23442'],   # isola
+        'fasce': [(40, 9999), (30, 39), (22, 29), (15, 21), (12, 14)],
+        'indizi': {'paese': 'P17', 'coordinate': 'P625', 'superficie': 'P2046', 'popolazione': 'P1082', 'altitudine': 'P2044', 'arcipelago': 'P361'},
+        # completa: paese, superficie e almeno un altro tra popolazione, altitudine, arcipelago
+        'completa': lambda f: f['paese'] and f['coordinate'] and f['superficie'] and (f['popolazione'] or f['altitudine'] or f['arcipelago']),
+    },
+    'deserti': {
+        'classi': ['Q8514'],   # deserto
+        'fasce': [(25, 9999), (18, 24), (12, 17)],
+        'indizi': {'paese': 'P17', 'coordinate': 'P625', 'superficie': 'P2046', 'regione': 'P131'},
+        'completa': lambda f: f['paese'] and f['coordinate'] and f['superficie'],
+    },
+    'cascate': {
+        'classi': ['Q34038'],   # cascata
+        'fasce': [(25, 9999), (18, 24), (12, 17)],
+        'indizi': {'paese': 'P17', 'coordinate': 'P625', 'altezza': 'P2048', 'fiume_mare': 'P206', 'regione': 'P131'},
+        'completa': lambda f: f['paese'] and f['coordinate'] and f['altezza'] and (f['fiume_mare'] or f['regione']),
+    },
 }
+
+# Gruppi di categorie: --solo natura = le sette di geografia fisica
+GRUPPI = {'natura': ['montagne', 'vulcani', 'laghi', 'fiumi', 'isole', 'deserti', 'cascate']}
+
+
+def selezionate(solo):
+    """Nomi delle categorie scelte con --solo (una categoria, un gruppo, oppure tutte se vuoto)."""
+    if not solo:
+        return list(CATEGORIE)
+    return GRUPPI.get(solo, [solo])
+
 
 
 def sparql(q, tries=3):
@@ -140,7 +200,7 @@ def riassunto(voci, ha, cat):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('--solo', choices=list(CATEGORIE))
+    ap.add_argument('--solo', choices=list(CATEGORIE) + list(GRUPPI), help='una categoria, oppure natura = le sette di geografia fisica')
     ap.add_argument('--out', default='geografia-conteggi.json')
     ap.add_argument('--grezzo', default='geografia-grezzo.json')
     ap.add_argument('--cache', default='geografia-cache-conteggio.json')
@@ -153,7 +213,7 @@ def main(argv=None):
     riass = json.load(open(a.out, encoding='utf-8')) if os.path.exists(a.out) else {}
     grezzo = json.load(open(a.grezzo, encoding='utf-8')) if os.path.exists(a.grezzo) else {}
     for nome, cat in CATEGORIE.items():
-        if a.solo and a.solo != nome:
+        if nome not in selezionate(a.solo):
             continue
         print(f'\n== {nome} ==')
         if a.ricomincia:
@@ -186,6 +246,13 @@ def selftest():
     assert query_proprieta(cat, 'P1082').endswith('?x wdt:P1082 ?v }')
     assert soglia(cat) == 10 and soglia(CATEGORIE['citta']) == 22
 
+    for nome in GRUPPI['natura']:
+        c = CATEGORIE[nome]
+        assert c['classi'] and c['fasce'] and c['indizi'] and soglia(c) == min(lo for lo, _ in c['fasce']), nome
+        tutti = {n: True for n in c['indizi']}
+        nessuno = {n: False for n in c['indizi']}
+        assert c['completa'](tutti) and not c['completa'](nessuno), nome
+    assert selezionate('natura') == GRUPPI['natura'] and selezionate('citta') == ['citta'] and len(selezionate(None)) == len(CATEGORIE)
     ent = lambda i: {'value': 'http://www.wikidata.org/entity/' + i}
     voci_finte = {'Q1': 150, 'Q3': 12, 'Q4': 30}
     ha_finto = {'P17': {'Q1', 'Q3', 'Q4'}, 'P1082': {'Q1', 'Q4'}, 'P2046': {'Q1', 'Q4'}, 'P36': {'Q1'}, 'P625': {'Q1'}, 'P300': set()}

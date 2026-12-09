@@ -3,7 +3,7 @@
 
 Prima si lancia conta_geografia.py (produce geografia-grezzo.json: elenco delle voci e dei loro indizi). Poi, dalla stessa cartella:
     python estrai_geografia.py                    # tutte le categorie
-    python estrai_geografia.py --solo regioni     # citta | monumenti | regioni
+    python estrai_geografia.py --solo regioni     # citta | monumenti | regioni | montagne | ... | natura (le sette di geografia fisica)
     python estrai_geografia.py --max 5000         # al massimo 5000 voci per categoria (le piu' note)
     python estrai_geografia.py --selftest
 
@@ -13,7 +13,7 @@ se una richiesta fallisce basta rilanciare, riparte da li'. Scrive geografia-dat
 """
 import argparse, json, os, re, sys, time, urllib.parse, urllib.request
 
-from conta_geografia import CATEGORIE, ENDPOINT, PREFISSI, filtro, qid
+from conta_geografia import CATEGORIE, ENDPOINT, GRUPPI, PREFISSI, filtro, qid, selezionate
 
 UA = 'GeoQuizDataBuilder/0.3 (info.fc.developer@gmail.com)'
 LINGUE = ['en', 'it', 'es', 'fr', 'de']
@@ -21,6 +21,8 @@ IN_LINGUE = 'FILTER(LANG(?l) IN (' + ', '.join(f'"{l}"' for l in LINGUE) + '))'
 
 # Come leggere il valore di ogni indizio.
 TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'superficie': 'num', 'altezza': 'num', 'lunghezza': 'num',
+        'prominenza': 'num', 'profondita': 'num', 'bacino': 'num', 'portata': 'num',
+        'sorgente': 'entita', 'foce': 'entita', 'catena': 'entita', 'emissario': 'entita', 'arcipelago': 'entita',
         'fondazione': 'anno', 'costruzione': 'anno', 'codice': 'testo', 'unesco': 'testo',
         'paese': 'entita', 'regione': 'entita', 'fiume_mare': 'entita', 'architetto': 'entita', 'stile': 'entita',
         'luogo': 'entita', 'capoluogo': 'entita'}
@@ -144,7 +146,7 @@ def categoria(cache, nome, cat, scelte, et_entita, paesi_k):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('--solo', choices=list(CATEGORIE))
+    ap.add_argument('--solo', choices=list(CATEGORIE) + list(GRUPPI), help='una categoria, oppure natura = le sette di geografia fisica')
     ap.add_argument('--grezzo', default='geografia-grezzo.json')
     ap.add_argument('--cache', default='geografia-cache.json')
     ap.add_argument('--out', default='geografia-dati.json')
@@ -158,7 +160,7 @@ def main(argv=None):
     cache = nuova_cache(a.cache)
     risultato, et_entita, paesi_k = {}, {}, {}
     for nome, cat in CATEGORIE.items():
-        if a.solo and a.solo != nome or nome not in grezzo:
+        if nome not in selezionate(a.solo) or nome not in grezzo:
             continue
         if a.ricomincia:
             for chiave in [k for k in cache['q'] if k.startswith(nome + ':')]:
