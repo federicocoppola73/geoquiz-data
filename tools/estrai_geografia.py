@@ -28,7 +28,7 @@ TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'super
         'luogo': 'entita', 'capoluogo': 'entita', 'tipo': 'entita'}
 
 
-def sparql(q, tries=3):
+def sparql(q, tries=6):
     url = ENDPOINT + '?' + urllib.parse.urlencode({'query': PREFISSI + q})
     for n in range(tries):
         try:
@@ -36,8 +36,10 @@ def sparql(q, tries=3):
             with urllib.request.urlopen(req, timeout=600) as r:
                 return json.load(r)['results']['bindings']
         except Exception as e:
-            print(f'    tentativo {n + 1} fallito ({str(e)[:100]}); riprovo tra {10 * (n + 1)}s', file=sys.stderr)
-            time.sleep(10 * (n + 1))
+            # 429 = troppe richieste ravvicinate: si aspetta molto di piu' (60 s, 120 s, ...) prima di riprovare
+            pausa = 60 * (n + 1) if '429' in str(e) else 10 * (n + 1)
+            print(f'    tentativo {n + 1} fallito ({str(e)[:100]}); riprovo tra {pausa}s', file=sys.stderr)
+            time.sleep(pausa)
     return None
 
 
@@ -82,7 +84,7 @@ def esegui(cache, chiave, query, campi):
         cache['q'][chiave] = [[r.get(c, {}).get('value') for c in campi] for r in righe]
         print(f'    {len(cache["q"][chiave])} righe')
         salva(cache)
-        time.sleep(1)
+        time.sleep(4)   # una pausa fra le richieste evita i 429 (troppe richieste) di QLever
     return cache['q'][chiave]
 
 
