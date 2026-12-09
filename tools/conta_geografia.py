@@ -89,7 +89,8 @@ CATEGORIE = {
         'classi': ['Q8514'],   # deserto
         'fasce': [(25, 9999), (18, 24), (12, 17)],
         'indizi': {'paese': 'P17', 'coordinate': 'P625', 'superficie': 'P2046', 'regione': 'P131'},
-        'completa': lambda f: f['paese'] and f['coordinate'] and f['superficie'],
+        # completa: paese, coordinate e almeno uno tra superficie e regione (i deserti sono pochi: regola larga)
+        'completa': lambda f: f['paese'] and f['coordinate'] and (f['superficie'] or f['regione']),
     },
     'cascate': {
         'classi': ['Q34038'],   # cascata

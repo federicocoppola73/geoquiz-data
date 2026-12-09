@@ -6,7 +6,7 @@ Uso (dalla cartella tools):
     python pubblica_geografia.py --selftest
 
 File prodotti (cartella generated/wikidata-geografia/):
-    citta.json, monumenti.json, regioni.json   elenchi di voci con gli indizi (chiavi corte, liste senza ripetizioni)
+    citta.json, monumenti.json, regioni.json, montagne.json, vulcani.json, laghi.json, fiumi.json, isole.json, deserti.json, cascate.json   elenchi di voci con gli indizi (chiavi corte, liste senza ripetizioni)
     nomi.json                                  nomi in en/it/es/fr/de dei luoghi, persone e stili collegati + paesi (ISO e continente)
     manifest.json                              versione, data, conteggi, byte e sha256 di ogni file
 Le persone e i luoghi sono indicati con il codice Wikidata (Q...): i nomi uguali (due "London") non si confondono.
@@ -17,6 +17,19 @@ LINGUE = ['en', 'it', 'es', 'fr', 'de']
 CONTINENTI = {'Q15': 'AF', 'Q46': 'EU', 'Q48': 'AS', 'Q49': 'NA', 'Q18': 'SA', 'Q538': 'OC', 'Q55643': 'OC', 'Q51': 'AN'}
 MAX_LISTA = 3          # al massimo 3 luoghi/fiumi/architetti/stili per voce
 POP_MINIMA_CITTA = 1000   # sotto questa popolazione una citta' entra solo se molto nota (almeno 60 pagine Wikipedia)
+
+
+# chiave corta -> (indizio, tipo); chiavi gia' usate sopra hanno lo stesso significato (alt, sup, h, len, pop, pos, p, reg)
+_P = {'p': ('paese', 'uno'), 'pos': ('coordinate', 'v')}
+CAMPI_NATURA = {
+    'montagne': {**_P, 'alt': ('altitudine', 'v'), 'prom': ('prominenza', 'v'), 'cat': ('catena', 'lista'), 'reg': ('regione', 'lista')},
+    'vulcani': {**_P, 'alt': ('altitudine', 'v'), 'prom': ('prominenza', 'v'), 'cat': ('catena', 'lista'), 'reg': ('regione', 'lista')},
+    'laghi': {**_P, 'sup': ('superficie', 'v'), 'prof': ('profondita', 'v'), 'alt': ('altitudine', 'v'), 'em': ('emissario', 'lista'), 'reg': ('regione', 'lista')},
+    'fiumi': {**_P, 'len': ('lunghezza', 'v'), 'bac': ('bacino', 'v'), 'por': ('portata', 'v'), 'sor': ('sorgente', 'lista'), 'foc': ('foce', 'lista')},
+    'isole': {**_P, 'sup': ('superficie', 'v'), 'pop': ('popolazione', 'v'), 'alt': ('altitudine', 'v'), 'arc': ('arcipelago', 'lista')},
+    'deserti': {**_P, 'sup': ('superficie', 'v'), 'reg': ('regione', 'lista')},
+    'cascate': {**_P, 'h': ('altezza', 'v'), 'fm': ('fiume_mare', 'lista'), 'reg': ('regione', 'lista')},
+}
 
 
 def unici(lista, massimo=MAX_LISTA):
@@ -67,6 +80,10 @@ def pulisci(d):
                      'cod': ('codice', 'v')}
     # fuori gli stati veri e propri e le regioni che coincidono con il proprio paese
     out['regioni'] = [voce(v, campi_regioni) for v in d['voci']['regioni'] if v['i'] not in paesi_iso and v['i'] not in unici(v['v'].get('paese'), 9)]
+    # geografia fisica: ogni tipo di luogo naturale e' una lista a parte (l'app le fonde nella sfida "Natura ID")
+    for nome, campi in CAMPI_NATURA.items():
+        if nome in d['voci']:
+            out[nome] = [voce(v, campi) for v in d['voci'][nome]]
     return out, usati
 
 
@@ -127,13 +144,16 @@ def selftest():
                             {'i': 'Q2', 'l': 30, 'n': {'en': 'Tiny'}, 'v': {'paese': ['Q38'], 'popolazione': 50, 'coordinate': [0, 0]}}],
                   'monumenti': [], 'regioni': [{'i': 'Q99', 'l': 90, 'n': {'en': 'Georgia'}, 'v': {'paese': ['Q99']}},
                                                {'i': 'Q16', 'l': 90, 'n': {'en': 'Lombardy'}, 'v': {'paese': ['Q38'], 'popolazione': 10, 'capoluogo': ['Q1']}}]}}
+    d['entita']['Q500'] = {'n': {'en': 'Po', 'it': 'Po'}}
+    d['voci']['fiumi'] = [{'i': 'Q501', 'l': 80, 'n': {'en': 'Po river'}, 'v': {'paese': ['Q38'], 'coordinate': [45, 10], 'lunghezza': 652, 'foce': ['Q500', 'Q500']}}]
     liste, usati = pulisci(d)
+    assert liste['fiumi'] == [{'i': 'Q501', 'l': 80, 'n': ['Po river', '', '', '', ''], 'p': 'Q38', 'pos': [45, 10], 'len': 652, 'foc': ['Q500']}], liste['fiumi']
     assert [v['i'] for v in liste['citta']] == ['Q1'] and liste['citta'][0]['p'] == 'Q38' and liste['citta'][0]['r'] == ['Q16'], liste
     assert [v['i'] for v in liste['regioni']] == ['Q16'] and liste['regioni'][0]['cap'] == ['Q1']
     n = nomi_file(d, usati, liste)
     assert n['paesi'] == {'Q38': {'c': 'IT', 'k': 'EU'}} and n['nomi']['Q38'] == ['Italy', 'Italia', '', '', ''] and 'Q16' in n['nomi']
     m = scrivi('/tmp/geo-pub-selftest', liste, n, '2026-01-01')
-    assert m['voci'] == {'citta': 1, 'monumenti': 0, 'regioni': 1} and len(m['versione']) == 12 and len(m['file']) == 4
+    assert m['voci'] == {'citta': 1, 'monumenti': 0, 'regioni': 1, 'fiumi': 1} and len(m['versione']) == 12 and len(m['file']) == 5
     print('ok')
 
 
