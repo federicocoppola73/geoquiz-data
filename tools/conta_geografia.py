@@ -140,7 +140,9 @@ def soglia(cat):
 def filtro(cat):
     """Parte comune: voci delle classi della categoria (con le sottoclassi) e con abbastanza pagine Wikipedia."""
     classi = ' '.join('wd:' + c for c in cat['classi'])
-    return f'VALUES ?c {{ {classi} }} ?x wdt:P31/wdt:P279* ?c . ?x wikibase:sitelinks ?links . FILTER(?links >= {soglia(cat)})'
+    # Prima si cercano i tipi (la classe e le sue sottoclassi: poche centinaia), poi le voci di quei tipi: molto piu' leggero
+    # del percorso P31/P279* applicato a tutti gli elementi, che per vulcani e laghi andava in timeout.
+    return f'VALUES ?c {{ {classi} }} ?t wdt:P279* ?c . ?x wdt:P31 ?t . ?x wikibase:sitelinks ?links . FILTER(?links >= {soglia(cat)})'
 
 
 def query_voci(cat):
