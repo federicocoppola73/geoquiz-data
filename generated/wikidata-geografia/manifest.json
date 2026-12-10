@@ -1,13 +1,20 @@
 {
- "versione": "f744153b6f2a",
- "creato": "2026-12-04",
+ "versione": "ffeaf15beda6",
+ "creato": "2026-12-10",
  "fonte": "Wikidata (CC0 1.0), https://www.wikidata.org",
  "voci": {
   "citta": 10776,
   "monumenti": 1641,
-  "regioni": 3294
+  "regioni": 3296,
+  "montagne": 3483,
+  "vulcani": 631,
+  "laghi": 1309,
+  "fiumi": 4346,
+  "isole": 2607,
+  "deserti": 94,
+  "cascate": 129
  },
- "paesi": 209,
+ "paesi": 204,
  "file": [
   {
    "nome": "citta.json",
@@ -21,13 +28,48 @@
   },
   {
    "nome": "regioni.json",
-   "byte": 667192,
-   "sha256": "bfe1799e1ee3614dcb1c5ebf7faf034e1c6af370a6f9bf59827937e730afcce9"
+   "byte": 667573,
+   "sha256": "13ca48aa73041ed382991184f3250017e0e9c430111c0090843863c185ab07c8"
+  },
+  {
+   "nome": "montagne.json",
+   "byte": 542691,
+   "sha256": "7e5883e35978689058d621cc0d77bb0172f48179c25f539c317eb8f603aba6b9"
+  },
+  {
+   "nome": "vulcani.json",
+   "byte": 99216,
+   "sha256": "9ab111688d2b678700726bf06a35f13a797c5fb62c151927766f83c0940704d2"
+  },
+  {
+   "nome": "laghi.json",
+   "byte": 230059,
+   "sha256": "49f5cf7c3a496078efa972f61afce7c744bf506a702f718d06fae95be799fc43"
+  },
+  {
+   "nome": "fiumi.json",
+   "byte": 661633,
+   "sha256": "a5d4f4708ab3051cee287c1142b21a5d4334a54316608ab2457ffd1184940767"
+  },
+  {
+   "nome": "isole.json",
+   "byte": 385450,
+   "sha256": "1b425860f182dce01b6bd1bd10b40de73049a3698479fb90af4358f1ce1dc3d9"
+  },
+  {
+   "nome": "deserti.json",
+   "byte": 16062,
+   "sha256": "65e45cb750ca0e513bc8eebc5d49c2ab22d6b3294fbddfb8293599fe7b8b17e6"
+  },
+  {
+   "nome": "cascate.json",
+   "byte": 20659,
+   "sha256": "30bfddedd3a8fde9c12183bfcf5c3ce33f11698d844a1abc0bdf0b7b6fdf71a3"
   },
   {
    "nome": "nomi.json",
-   "byte": 1076731,
-   "sha256": "ba9abd95fac5e7bd7ea556a87bcf317c0482447f698e09f667b476e45ae4aac5"
+   "byte": 1522811,
+   "sha256": "21cf6195f6f4a19b601c8079bebc60191d8462e9101c29ba73780059feffeb67"
   }
  ]
 }
