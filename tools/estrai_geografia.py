@@ -28,6 +28,29 @@ TIPO = {'coordinate': 'punto', 'popolazione': 'num', 'altitudine': 'num', 'super
         'luogo': 'entita', 'capoluogo': 'entita', 'tipo': 'entita'}
 
 
+# Indizi con unita' di misura: su Wikidata ogni voce puo' usare la sua (m2, ettari, miglia quadrate, piedi...), quindi si legge il
+# valore normalizzato in unita' SI (m, m2, m3/s) e lo si converte nell'unita' che l'app scrive a schermo.
+CON_UNITA = {'superficie', 'altitudine', 'altezza', 'lunghezza', 'prominenza', 'profondita', 'bacino', 'portata'}
+PREFISSI_SI = 'PREFIX p: <http://www.wikidata.org/prop/> PREFIX psn: <http://www.wikidata.org/prop/statement/value-normalized/> '
+# Oltre questi valori (gia' convertiti) e' un errore di Wikidata: l'indizio si scarta.
+MASSIMI = {'altitudine': 8850, 'prominenza': 8850, 'profondita': 11000, 'bacino': 8_000_000, 'portata': 250_000}
+
+
+def converti(ind, categoria_, grezzo):
+    """Valore SI -> unita' dell'app: km2 per superfici e bacini, km per i fiumi, m per il resto. None se inutilizzabile."""
+    try:
+        v = float(grezzo)
+    except ValueError:
+        return None
+    if ind in ('superficie', 'bacino'):
+        v /= 1e6
+    elif ind == 'lunghezza' and categoria_ == 'fiumi':
+        v /= 1000
+        if v > 7000:
+            return None
+    return None if v > MASSIMI.get(ind, float('inf')) else str(v)
+
+
 def sparql(q, tries=6):
     url = ENDPOINT + '?' + urllib.parse.urlencode({'query': PREFISSI + q})
     for n in range(tries):
@@ -125,11 +148,18 @@ def categoria(cache, nome, cat, scelte, et_entita, paesi_k):
     base = filtro(cat)
     valori = {}
     for ind, prop in cat['indizi'].items():
-        righe = esegui(cache, f'{nome}:{prop}', f'SELECT ?x ?v WHERE {{ {base} ?x wdt:{prop} ?v }}', ['x', 'v'])
+        if ind in CON_UNITA:   # chiave diversa: i valori senza conversione rimasti in cache non vengono riusati
+            chiave = f'{nome}:{prop}:si'
+            query = f'{PREFISSI_SI}SELECT ?x ?v WHERE {{ {base} ?x p:{prop} ?s . ?s a wikibase:BestRank ; psn:{prop}/wikibase:quantityAmount ?v }}'
+        else:
+            chiave, query = f'{nome}:{prop}', f'SELECT ?x ?v WHERE {{ {base} ?x wdt:{prop} ?v }}'
+        righe = esegui(cache, chiave, query, ['x', 'v'])
         if righe is None:
             return None
         dest = valori.setdefault(prop, {})
         for x, v in righe:
+            if ind in CON_UNITA and v is not None:
+                v = converti(ind, nome, v)
             if qid(x) in sel and v is not None:
                 dest.setdefault(qid(x), []).append(v)
     et = {}
@@ -222,9 +252,11 @@ def selftest():
     assert leggi('punto', 'POINT(11.254167 43.771389)') == [43.771, 11.254] and leggi('punto', 'boh') is None
     assert leggi('entita', 'http://www.wikidata.org/entity/Q142') == 'Q142' and leggi('entita', 'http://x/y') is None
     # Giro completo con QLever finto: una regione con tutti gli indizi, una senza capoluogo.
+    assert converti('superficie', 'citta', '108800000') == '108.8' and converti('lunghezza', 'fiumi', '25066') == '25.066'
+    assert converti('lunghezza', 'monumenti', '35673') == '35673.0' and converti('altitudine', 'montagne', '16390') is None
     cat = CATEGORIE['regioni']
     E = 'http://www.wikidata.org/entity/'
-    dati = {'P17': [('Q1', E + 'Q38'), ('Q2', E + 'Q38')], 'P1082': [('Q1', '4000000.0'), ('Q2', '1000')], 'P2046': [('Q1', '23000.5'), ('Q2', '10')],
+    dati = {'P17': [('Q1', E + 'Q38'), ('Q2', E + 'Q38')], 'P1082': [('Q1', '4000000.0'), ('Q2', '1000')], 'P2046': [('Q1', '23000500000'), ('Q2', '10')],
             'P36': [('Q1', E + 'Q2044')], 'P625': [('Q1', 'POINT(11.0 43.5)')], 'P300': [('Q1', 'IT-52')]}
     nomi = {'Q1': {'en': 'Tuscany', 'it': 'Toscana'}, 'Q2': {'en': 'Foo'}, 'Q38': {'en': 'Italy', 'it': 'Italia'}, 'Q2044': {'en': 'Florence'}, 'Q46': {'en': 'Europe'}}
 
@@ -238,7 +270,7 @@ def selftest():
             return [{**riga(**{var: i}), 'l': {'value': t}, 'lang': {'value': l}} for i, d in chi.items() for l, t in d.items()]
         if 'wdt:P297' in q:
             return [{**riga(e='Q38'), 'iso': {'value': 'IT'}, **riga(k='Q46')}]
-        p = re.search(r'\?x wdt:(P\d+) \?v', q).group(1)
+        p = re.search(r'(?:\?x wdt:(?=P\d+ \?v)|psn:)(P\d+)', q).group(1)
         return [{'x': {'value': E + i}, 'v': {'value': v}} for i, v in dati[p]]
     globals()['sparql'] = finto
     globals()['time'] = type('T', (), {'sleep': staticmethod(lambda s: None), 'strftime': staticmethod(time.strftime)})
