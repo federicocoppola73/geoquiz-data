@@ -1,5 +1,5 @@
 {
- "versione": "b9f6e37dd348",
+ "versione": "198859e3446f",
  "creato": "2026-12-14",
  "fonte": "Wikidata (CC0 1.0), https://www.wikidata.org",
  "voci": {
@@ -18,8 +18,8 @@
  "file": [
   {
    "nome": "citta.json",
-   "byte": 1585970,
-   "sha256": "4532e1813a7696298edf6846a31066db957b6abacbcaa2ac0a719159cdf85c2c"
+   "byte": 1585967,
+   "sha256": "da0a5c8c9682ee71d8645e0d19ba361b89e8e99f534cf207defa5a3016388ba6"
   },
   {
    "nome": "monumenti.json",

@@ -32,6 +32,21 @@ CAMPI_NATURA = {
 }
 
 
+# Errori di Wikidata corretti a mano: codice -> (chiave corta, valore giusto). Si correggono solo se il valore e' ancora sbagliato
+# di un ordine di grandezza, cosi' una correzione fatta poi su Wikidata non viene toccata.
+CORREZIONI = {
+    'Q35775': ('sup', 216.71),    # Boise: km2, non 216713
+    'Q582880': ('sup', 402.87),   # Leme (Brasile): km2, non 402871
+}
+
+
+def correggi(voci):
+    for v in voci:
+        chiave, giusto = CORREZIONI.get(v['i'], (None, None))
+        if chiave and v.get(chiave, 0) > giusto * 10:
+            v[chiave] = giusto
+
+
 def unici(lista, massimo=MAX_LISTA):
     out = []
     for x in lista or []:
@@ -85,6 +100,8 @@ def pulisci(d):
     for nome, campi in CAMPI_NATURA.items():
         if nome in d['voci']:
             out[nome] = [voce(v, campi) for v in d['voci'][nome]]
+    for voci in out.values():
+        correggi(voci)
     return out, usati
 
 
