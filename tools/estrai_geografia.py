@@ -5,6 +5,7 @@ Prima si lancia conta_geografia.py (produce geografia-grezzo.json: elenco delle 
     python estrai_geografia.py                    # tutte le categorie
     python estrai_geografia.py --solo regioni     # citta | monumenti | regioni | montagne | ... | natura (le sette di geografia fisica)
     python estrai_geografia.py --max 5000         # al massimo 5000 voci per categoria (le piu' note)
+    python estrai_geografia.py --wikidata          # se QLever rifiuta (429): chiede a query.wikidata.org, a blocchi piccoli
     python estrai_geografia.py --selftest
 
 Per ogni categoria fa una richiesta per indizio (valori), una per i nomi delle voci in en/it/es/fr/de, una per i nomi di cio' a cui rimandano
@@ -51,9 +52,15 @@ def converti(ind, categoria_, grezzo):
     return None if v > MASSIMI.get(ind, float('inf')) else str(v)
 
 
+# Servizio ufficiale di Wikidata, usato con --wikidata: ha un limite di 60 s per richiesta, quindi solo a blocchi piccoli.
+WDQS = 'https://query.wikidata.org/sparql'
+USA_WDQS = False
+
+
 def sparql(q, tries=6):
     parametri = urllib.parse.urlencode({'query': PREFISSI + q})
-    url, corpo = (ENDPOINT, parametri.encode()) if len(parametri) > 3000 else (ENDPOINT + '?' + parametri, None)
+    server = WDQS if USA_WDQS else ENDPOINT
+    url, corpo = (server, parametri.encode()) if len(parametri) > 3000 else (server + '?' + parametri, None)
     for n in range(tries):
         try:
             req = urllib.request.Request(url, data=corpo, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
@@ -119,11 +126,12 @@ BLOCCO, MAX_A_BLOCCHI = 800, 3000
 
 def esegui_voci(cache, chiave, query, campi, base, ids):
     """Come esegui(), ma `query` contiene {base}: se le voci sono poche la si spezza in blocchi VALUES ?x."""
-    if chiave in cache['q'] or len(ids) > MAX_A_BLOCCHI:
+    if chiave in cache['q'] or (len(ids) > MAX_A_BLOCCHI and not USA_WDQS):
         return esegui(cache, chiave, query.replace('{base}', base), campi)
     viste, righe, parziali = set(), [], []
-    for i in range(0, len(ids), BLOCCO):
-        blocco = 'VALUES ?x { ' + ' '.join('wd:' + q for q in ids[i:i + BLOCCO]) + ' }'
+    passo = BLOCCO // 2 if USA_WDQS else BLOCCO
+    for i in range(0, len(ids), passo):
+        blocco = 'VALUES ?x { ' + ' '.join('wd:' + q for q in ids[i:i + passo]) + ' }'
         k = f'{chiave}#{hashlib.sha1(blocco.encode()).hexdigest()[:10]}'
         parte = esegui(cache, k, query.replace('{base}', blocco), campi)
         if parte is None:
@@ -235,10 +243,13 @@ def main(argv=None):
     ap.add_argument('--out', default='geografia-dati.json')
     ap.add_argument('--max', type=int, default=0, help="al massimo N voci per categoria (le piu' note); 0 = tutte")
     ap.add_argument('--ricomincia', action='store_true', help="scarta quanto gia' scaricato per le categorie scelte (dopo aver rifatto il conteggio)")
+    ap.add_argument('--wikidata', action='store_true', help='usa query.wikidata.org invece di QLever, a blocchi piccoli')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
+    global USA_WDQS
+    USA_WDQS = a.wikidata
     grezzo = json.load(open(a.grezzo, encoding='utf-8'))
     cache = nuova_cache(a.cache)
     risultato, et_entita, paesi_k = {}, {}, {}
