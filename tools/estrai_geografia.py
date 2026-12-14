@@ -11,7 +11,7 @@ Per ogni categoria fa una richiesta per indizio (valori), una per i nomi delle v
 (paesi, regioni, capoluoghi, architetti, stili...) e una per codice ISO e continente dei paesi. Tutto resta in geografia-cache.json:
 se una richiesta fallisce basta rilanciare, riparte da li'. Scrive geografia-dati.json.
 """
-import argparse, json, os, re, sys, time, urllib.parse, urllib.request
+import argparse, hashlib, json, os, re, sys, time, urllib.parse, urllib.request
 
 from conta_geografia import CATEGORIE, ENDPOINT, GRUPPI, PREFISSI, filtro, qid, selezionate, soglia
 
@@ -52,10 +52,11 @@ def converti(ind, categoria_, grezzo):
 
 
 def sparql(q, tries=6):
-    url = ENDPOINT + '?' + urllib.parse.urlencode({'query': PREFISSI + q})
+    parametri = urllib.parse.urlencode({'query': PREFISSI + q})
+    url, corpo = (ENDPOINT, parametri.encode()) if len(parametri) > 3000 else (ENDPOINT + '?' + parametri, None)
     for n in range(tries):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
+            req = urllib.request.Request(url, data=corpo, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
             with urllib.request.urlopen(req, timeout=600) as r:
                 return json.load(r)['results']['bindings']
         except Exception as e:
@@ -111,6 +112,34 @@ def esegui(cache, chiave, query, campi):
     return cache['q'][chiave]
 
 
+# Le categorie fino a questo numero di voci si interrogano a blocchi di identificativi: richieste molto piu' leggere del filtro
+# completo (classi e sottoclassi), che per i monumenti QLever rifiuta con "429 Too Many Requests".
+BLOCCO, MAX_A_BLOCCHI = 800, 3000
+
+
+def esegui_voci(cache, chiave, query, campi, base, ids):
+    """Come esegui(), ma `query` contiene {base}: se le voci sono poche la si spezza in blocchi VALUES ?x."""
+    if chiave in cache['q'] or len(ids) > MAX_A_BLOCCHI:
+        return esegui(cache, chiave, query.replace('{base}', base), campi)
+    viste, righe, parziali = set(), [], []
+    for i in range(0, len(ids), BLOCCO):
+        blocco = 'VALUES ?x { ' + ' '.join('wd:' + q for q in ids[i:i + BLOCCO]) + ' }'
+        k = f'{chiave}#{hashlib.sha1(blocco.encode()).hexdigest()[:10]}'
+        parte = esegui(cache, k, query.replace('{base}', blocco), campi)
+        if parte is None:
+            return None
+        parziali.append(k)
+        for r in parte:
+            if tuple(r) not in viste:
+                viste.add(tuple(r))
+                righe.append(r)
+    cache['q'][chiave] = righe
+    for k in parziali:
+        del cache['q'][k]
+    salva(cache)
+    return righe
+
+
 def aggiungi_nomi(et, righe):
     for q, testo, lingua in righe or []:
         if qid(q) and lingua in LINGUE:
@@ -146,14 +175,18 @@ def categoria(cache, nome, cat, scelte, et_entita, paesi_k):
     """Scarica e costruisce una categoria. Restituisce le voci pulite (o None se manca qualcosa di essenziale)."""
     sel = {i for i, _ in scelte}
     base = filtro(cat)
+    ids = [i for i, _ in scelte]
+
+    def voci(chiave, query, campi):
+        return esegui_voci(cache, chiave, query, campi, base, ids)
     valori = {}
     for ind, prop in cat['indizi'].items():
         if ind in CON_UNITA:   # chiave diversa: i valori senza conversione rimasti in cache non vengono riusati
             chiave = f'{nome}:{prop}:si'
-            query = f'{PREFISSI_SI}SELECT ?x ?v WHERE {{ {base} ?x p:{prop} ?s . ?s a wikibase:BestRank ; psn:{prop}/wikibase:quantityAmount ?v }}'
+            query = f'{PREFISSI_SI}SELECT ?x ?v WHERE {{ {{base}} ?x p:{prop} ?s . ?s a wikibase:BestRank ; psn:{prop}/wikibase:quantityAmount ?v }}'
         else:
-            chiave, query = f'{nome}:{prop}', f'SELECT ?x ?v WHERE {{ {base} ?x wdt:{prop} ?v }}'
-        righe = esegui(cache, chiave, query, ['x', 'v'])
+            chiave, query = f'{nome}:{prop}', f'SELECT ?x ?v WHERE {{ {{base}} ?x wdt:{prop} ?v }}'
+        righe = voci(chiave, query, ['x', 'v'])
         if righe is None:
             return None
         dest = valori.setdefault(prop, {})
@@ -163,23 +196,24 @@ def categoria(cache, nome, cat, scelte, et_entita, paesi_k):
             if qid(x) in sel and v is not None:
                 dest.setdefault(qid(x), []).append(v)
     et = {}
-    righe = esegui(cache, f'{nome}:nomi', f'SELECT ?x ?l (LANG(?l) AS ?lang) WHERE {{ {base} ?x rdfs:label ?l {IN_LINGUE} }}', ['x', 'l', 'lang'])
+    righe = voci(f'{nome}:nomi', f'SELECT ?x ?l (LANG(?l) AS ?lang) WHERE {{ {{base}} ?x rdfs:label ?l {IN_LINGUE} }}', ['x', 'l', 'lang'])
     if righe is None:
         return None
     aggiungi_nomi(et, righe)
     for ind, prop in cat['indizi'].items():
         if TIPO[ind] == 'entita':
-            aggiungi_nomi(et_entita, esegui(cache, f'{nome}:nomi-{prop}', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ {base} ?x wdt:{prop} ?e . ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang']))
+            aggiungi_nomi(et_entita, voci(f'{nome}:nomi-{prop}', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ {{base}} ?x wdt:{prop} ?e . ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang']))
     if 'paese' in cat['indizi']:
-        for e, iso, k in esegui(cache, f'{nome}:paesi', f'SELECT DISTINCT ?e ?iso ?k WHERE {{ {base} ?x wdt:P17 ?e . ?e wdt:P297 ?iso . OPTIONAL {{ ?e wdt:P30 ?k }} }}', ['e', 'iso', 'k']) or []:
+        for e, iso, k in voci(f'{nome}:paesi', f'SELECT DISTINCT ?e ?iso ?k WHERE {{ {{base}} ?x wdt:P17 ?e . ?e wdt:P297 ?iso . OPTIONAL {{ ?e wdt:P30 ?k }} }}', ['e', 'iso', 'k']) or []:
             if qid(e):
                 paesi_k.setdefault(qid(e), {'c': iso, 'k': qid(k)})
-        aggiungi_nomi(et_entita, esegui(cache, f'{nome}:nomi-continenti', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ {base} ?x wdt:P17 ?c . ?c wdt:P30 ?e . ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang']))
+        aggiungi_nomi(et_entita, voci(f'{nome}:nomi-continenti', f'SELECT DISTINCT ?e ?l (LANG(?l) AS ?lang) WHERE {{ {{base}} ?x wdt:P17 ?c . ?c wdt:P30 ?e . ?e rdfs:label ?l {IN_LINGUE} }}', ['e', 'l', 'lang']))
     tipi = {}
     if 'tipi' in cat:
         # la tipologia: per ogni classe (dalla piu' specifica) le voci che ne sono istanze; vince la prima che corrisponde
         for classe in cat['tipi']:
-            righe = esegui(cache, f'{nome}:tipo-{classe}', f'SELECT DISTINCT ?x WHERE {{ VALUES ?c {{ wd:{classe} }} ?x wdt:P31/wdt:P279* ?c . ?x wikibase:sitelinks ?links . FILTER(?links >= {soglia(cat)}) }}', ['x'])
+            filtro_tipo = f'?x wikibase:sitelinks ?links . FILTER(?links >= {soglia(cat)})'
+            righe = esegui_voci(cache, f'{nome}:tipo-{classe}', f'SELECT DISTINCT ?x WHERE {{ VALUES ?c {{ wd:{classe} }} {{base}} ?x wdt:P31/wdt:P279* ?c }}', ['x'], filtro_tipo, ids)
             if righe is None:
                 return None
             for (x,) in righe:
