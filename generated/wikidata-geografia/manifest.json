@@ -1,75 +1,75 @@
 {
- "versione": "ffeaf15beda6",
- "creato": "2026-12-10",
+ "versione": "b9f6e37dd348",
+ "creato": "2026-12-14",
  "fonte": "Wikidata (CC0 1.0), https://www.wikidata.org",
  "voci": {
-  "citta": 10776,
+  "citta": 10774,
   "monumenti": 1641,
-  "regioni": 3296,
-  "montagne": 3483,
+  "regioni": 3291,
+  "montagne": 3482,
   "vulcani": 631,
-  "laghi": 1309,
+  "laghi": 1307,
   "fiumi": 4346,
-  "isole": 2607,
+  "isole": 2603,
   "deserti": 94,
   "cascate": 129
  },
- "paesi": 204,
+ "paesi": 219,
  "file": [
   {
    "nome": "citta.json",
-   "byte": 1586324,
-   "sha256": "891718bb08148475e295227806dc6f23050ea4053d6aa8c3aa8b0cd6ce5a73f9"
+   "byte": 1585970,
+   "sha256": "4532e1813a7696298edf6846a31066db957b6abacbcaa2ac0a719159cdf85c2c"
   },
   {
    "nome": "monumenti.json",
-   "byte": 378913,
-   "sha256": "9bf24e83e2584c2eec0d528716e1d9fc60b5fa4ce460935864414e38639357e9"
+   "byte": 400187,
+   "sha256": "4d1acddaa2c2991d02c06e7e24a4477eb69444251e002b836878661682b21798"
   },
   {
    "nome": "regioni.json",
-   "byte": 667573,
-   "sha256": "13ca48aa73041ed382991184f3250017e0e9c430111c0090843863c185ab07c8"
+   "byte": 666445,
+   "sha256": "b10b496cb5c8e3516e4d202062d5643a4abeefe80b128bd8df3c661b3ce1dd82"
   },
   {
    "nome": "montagne.json",
-   "byte": 542691,
-   "sha256": "7e5883e35978689058d621cc0d77bb0172f48179c25f539c317eb8f603aba6b9"
+   "byte": 542877,
+   "sha256": "583d3aebe38f7c183bab3a3df3d0c07b6ef07cd9723125434fccf6999382da7f"
   },
   {
    "nome": "vulcani.json",
-   "byte": 99216,
-   "sha256": "9ab111688d2b678700726bf06a35f13a797c5fb62c151927766f83c0940704d2"
+   "byte": 99290,
+   "sha256": "34f2a569b47e56a1742e70151d90cca2e65a8c8b10d80906efb7174735f80d6c"
   },
   {
    "nome": "laghi.json",
-   "byte": 230059,
-   "sha256": "49f5cf7c3a496078efa972f61afce7c744bf506a702f718d06fae95be799fc43"
+   "byte": 229719,
+   "sha256": "8d622b9f3f534134f8b0a73bde884e55e3ac796dc651da6906cfdcce2f38f84e"
   },
   {
    "nome": "fiumi.json",
-   "byte": 661633,
-   "sha256": "a5d4f4708ab3051cee287c1142b21a5d4334a54316608ab2457ffd1184940767"
+   "byte": 661729,
+   "sha256": "5f35dbf18f903b02a9a7782f741dfd91bd2204d6837f7479ea791bf5ad955d3a"
   },
   {
    "nome": "isole.json",
-   "byte": 385450,
-   "sha256": "1b425860f182dce01b6bd1bd10b40de73049a3698479fb90af4358f1ce1dc3d9"
+   "byte": 384922,
+   "sha256": "18c0f43e4caba639efa834478cca1a18ec317b86e14d44c6427f03298f8fdf6c"
   },
   {
    "nome": "deserti.json",
-   "byte": 16062,
-   "sha256": "65e45cb750ca0e513bc8eebc5d49c2ab22d6b3294fbddfb8293599fe7b8b17e6"
+   "byte": 16058,
+   "sha256": "43afed46ce9bc5cf2d4fd51252fdc25ac192802d27a948eb79a3f632e68894f8"
   },
   {
    "nome": "cascate.json",
-   "byte": 20659,
-   "sha256": "30bfddedd3a8fde9c12183bfcf5c3ce33f11698d844a1abc0bdf0b7b6fdf71a3"
+   "byte": 20667,
+   "sha256": "387552b26986ce8d94192d85619f7ceb15fe92444f765acfad2ac9b741c4c2ab"
   },
   {
    "nome": "nomi.json",
-   "byte": 1522811,
-   "sha256": "21cf6195f6f4a19b601c8079bebc60191d8462e9101c29ba73780059feffeb67"
+   "byte": 1523673,
+   "sha256": "e03fafe72c1d35023640614e1b57fc148e1a69cad618df524451506883aab4e8"
   }
  ]
 }
