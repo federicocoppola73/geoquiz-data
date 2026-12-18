@@ -37,6 +37,24 @@
    }
   },
   {
+   "year": 1959,
+   "md": "01-02",
+   "title": {
+    "it": "Luna 1 parte verso la Luna",
+    "en": "Luna 1 heads for the Moon",
+    "es": "Luna 1 parte hacia la Luna",
+    "fr": "Luna 1 part vers la Lune",
+    "de": "Luna 1 startet zum Mond"
+   },
+   "text": {
+    "it": "La sonda sovietica lascia l’orbita terrestre, passa vicino alla Luna ed entra in orbita attorno al Sole.",
+    "en": "The Soviet probe leaves Earth orbit, passes close to the Moon and enters orbit around the Sun.",
+    "es": "La sonda soviética abandona la órbita terrestre, pasa cerca de la Luna y entra en órbita alrededor del Sol.",
+    "fr": "La sonde soviétique quitte l’orbite terrestre, passe près de la Lune et entre en orbite autour du Soleil.",
+    "de": "Die sowjetische Sonde verlässt die Erdumlaufbahn, passiert den Mond und tritt in eine Sonnenumlaufbahn ein."
+   }
+  },
+  {
    "year": 1840,
    "md": "01-03",
    "title": {
@@ -91,6 +109,24 @@
    }
   },
   {
+   "year": 2005,
+   "md": "01-05",
+   "title": {
+    "it": "Individuato il pianeta nano Eris",
+    "en": "Dwarf planet Eris identified",
+    "es": "Identificado el planeta enano Eris",
+    "fr": "Identification de la planète naine Éris",
+    "de": "Zwergplanet Eris identifiziert"
+   },
+   "text": {
+    "it": "Un gruppo di astronomi in California identifica Eris, un corpo oltre Nettuno quasi grande come Plutone.",
+    "en": "A team of astronomers in California identifies Eris, a body beyond Neptune almost as big as Pluto.",
+    "es": "Un grupo de astrónomos en California identifica Eris, un cuerpo más allá de Neptuno casi tan grande como Plutón.",
+    "fr": "Une équipe d’astronomes en Californie identifie Éris, un corps au-delà de Neptune presque aussi grand que Pluton.",
+    "de": "Ein Astronomenteam in Kalifornien identifiziert Eris, einen Körper jenseits von Neptun, fast so groß wie Pluto."
+   }
+  },
+  {
    "year": 1855,
    "md": "01-06",
    "title": {
@@ -106,6 +142,24 @@
     "es": "El explorador italiano, que en 1823 llegó a un lago que creyó el nacimiento del Misisipi, muere en Filottrano.",
     "fr": "L’explorateur italien, qui avait atteint en 1823 un lac pris pour la source du Mississippi, meurt à Filottrano.",
     "de": "Der italienische Forscher, der 1823 einen für die Quelle des Mississippi gehaltenen See erreichte, stirbt in Filottrano."
+   }
+  },
+  {
+   "year": 1610,
+   "md": "01-07",
+   "title": {
+    "it": "Galileo scopre le lune di Giove",
+    "en": "Galileo discovers Jupiter’s moons",
+    "es": "Galileo descubre las lunas de Júpiter",
+    "fr": "Galilée découvre les lunes de Jupiter",
+    "de": "Galilei entdeckt die Jupitermonde"
+   },
+   "text": {
+    "it": "Con il cannocchiale Galileo Galilei osserva per la prima volta i satelliti maggiori di Giove.",
+    "en": "With his telescope Galileo Galilei first observes Jupiter’s largest moons.",
+    "es": "Con su telescopio Galileo Galilei observa por primera vez los mayores satélites de Júpiter.",
+    "fr": "Avec sa lunette, Galilée observe pour la première fois les plus grands satellites de Jupiter.",
+    "de": "Mit seinem Fernrohr beobachtet Galileo Galilei erstmals die größten Monde des Jupiter."
    }
   },
   {
@@ -163,6 +217,24 @@
    }
   },
   {
+   "year": 1908,
+   "md": "01-11",
+   "title": {
+    "it": "Il Grand Canyon diventa monumento nazionale",
+    "en": "Grand Canyon becomes a national monument",
+    "es": "El Gran Cañón se convierte en monumento nacional",
+    "fr": "Le Grand Canyon devient monument national",
+    "de": "Der Grand Canyon wird Nationaldenkmal"
+   },
+   "text": {
+    "it": "Il presidente Theodore Roosevelt protegge il grande canyon dell’Arizona; diventerà parco nazionale nel 1919.",
+    "en": "President Theodore Roosevelt protects Arizona’s great canyon; it will become a national park in 1919.",
+    "es": "El presidente Theodore Roosevelt protege el gran cañón de Arizona; será parque nacional en 1919.",
+    "fr": "Le président Theodore Roosevelt protège le grand canyon de l’Arizona ; il deviendra parc national en 1919.",
+    "de": "Präsident Theodore Roosevelt stellt den großen Canyon in Arizona unter Schutz; 1919 wird er Nationalpark."
+   }
+  },
+  {
    "year": 2010,
    "md": "01-12",
    "title": {
@@ -178,6 +250,24 @@
     "es": "Un sismo de magnitud 7,0 sacude Haití y destruye gran parte de la capital, Puerto Príncipe.",
     "fr": "Un séisme de magnitude 7,0 frappe Haïti et détruit une grande partie de la capitale, Port-au-Prince.",
     "de": "Ein Beben der Stärke 7,0 erschüttert Haiti und zerstört große Teile der Hauptstadt Port-au-Prince."
+   }
+  },
+  {
+   "year": 1847,
+   "md": "01-13",
+   "title": {
+    "it": "Trattato di Cahuenga",
+    "en": "Treaty of Cahuenga",
+    "es": "Tratado de Cahuenga",
+    "fr": "Traité de Cahuenga",
+    "de": "Vertrag von Cahuenga"
+   },
+   "text": {
+    "it": "Presso Los Angeles si firma l’accordo che pone fine ai combattimenti in California nella guerra messicano-statunitense.",
+    "en": "Near Los Angeles the agreement ending the fighting in California in the Mexican–American War is signed.",
+    "es": "Cerca de Los Ángeles se firma el acuerdo que pone fin a los combates en California durante la guerra mexicano-estadounidense.",
+    "fr": "Près de Los Angeles est signé l’accord qui met fin aux combats en Californie pendant la guerre américano-mexicaine.",
+    "de": "Bei Los Angeles wird das Abkommen unterzeichnet, das die Kämpfe in Kalifornien im Mexikanisch-Amerikanischen Krieg beendet."
    }
   },
   {
@@ -214,6 +304,24 @@
     "es": "Una explosión submarina en el archipiélago de Tonga genera un tsunami y una onda de choque detectada en todo el planeta.",
     "fr": "Une explosion sous-marine dans l’archipel des Tonga provoque un tsunami et une onde de choc détectée sur toute la planète.",
     "de": "Eine Unterwasserexplosion im Tonga-Archipel löst einen Tsunami und eine weltweit messbare Druckwelle aus."
+   }
+  },
+  {
+   "year": 1909,
+   "md": "01-16",
+   "title": {
+    "it": "Raggiunto il Polo Sud magnetico",
+    "en": "South Magnetic Pole reached",
+    "es": "Alcanzado el Polo Sur magnético",
+    "fr": "Le pôle Sud magnétique est atteint",
+    "de": "Der magnetische Südpol wird erreicht"
+   },
+   "text": {
+    "it": "Un gruppo della spedizione Nimrod di Shackleton, guidato da Edgeworth David, arriva nell’area del Polo Sud magnetico.",
+    "en": "A party from Shackleton’s Nimrod expedition, led by Edgeworth David, reaches the area of the South Magnetic Pole.",
+    "es": "Un grupo de la expedición Nimrod de Shackleton, dirigido por Edgeworth David, llega a la zona del Polo Sur magnético.",
+    "fr": "Un groupe de l’expédition Nimrod de Shackleton, mené par Edgeworth David, atteint la région du pôle Sud magnétique.",
+    "de": "Eine Gruppe der Nimrod-Expedition Shackletons unter Edgeworth David erreicht das Gebiet des magnetischen Südpols."
    }
   },
   {
@@ -307,6 +415,24 @@
    }
   },
   {
+   "year": 1879,
+   "md": "01-22",
+   "title": {
+    "it": "Battaglia di Isandlwana",
+    "en": "Battle of Isandlwana",
+    "es": "Batalla de Isandlwana",
+    "fr": "Bataille d’Isandlwana",
+    "de": "Schlacht von Isandlwana"
+   },
+   "text": {
+    "it": "In Sudafrica, nella guerra anglo-zulu, gli Zulu infliggono una pesante sconfitta all’esercito britannico.",
+    "en": "In South Africa, in the Anglo-Zulu War, the Zulu inflict a heavy defeat on the British army.",
+    "es": "En Sudáfrica, en la guerra anglo-zulú, los zulúes infligen una dura derrota al ejército británico.",
+    "fr": "En Afrique du Sud, pendant la guerre anglo-zouloue, les Zoulous infligent une lourde défaite à l’armée britannique.",
+    "de": "In Südafrika fügen die Zulu im Anglo-Zulu-Krieg der britischen Armee eine schwere Niederlage zu."
+   }
+  },
+  {
    "year": 1960,
    "md": "01-23",
    "title": {
@@ -343,6 +469,24 @@
    }
   },
   {
+   "year": 1924,
+   "md": "01-25",
+   "title": {
+    "it": "Aperti i Giochi di Chamonix",
+    "en": "Chamonix Games open",
+    "es": "Se abren los Juegos de Chamonix",
+    "fr": "Ouverture des Jeux de Chamonix",
+    "de": "Eröffnung der Spiele von Chamonix"
+   },
+   "text": {
+    "it": "Ai piedi del Monte Bianco, in Francia, si aprono i primi Giochi olimpici invernali.",
+    "en": "At the foot of Mont Blanc, in France, the first Winter Olympic Games open.",
+    "es": "Al pie del Mont Blanc, en Francia, se inauguran los primeros Juegos Olímpicos de Invierno.",
+    "fr": "Au pied du Mont-Blanc, en France, s’ouvrent les premiers Jeux olympiques d’hiver.",
+    "de": "Am Fuß des Mont Blanc in Frankreich werden die ersten Olympischen Winterspiele eröffnet."
+   }
+  },
+  {
    "year": 1788,
    "md": "01-26",
    "title": {
@@ -376,6 +520,24 @@
     "es": "La expedición rusa de Bellingshausen y Lázarev observa la plataforma de hielo continental, uno de los primeros avistamientos del continente.",
     "fr": "L’expédition russe de Bellingshausen et Lazarev observe la banquise continentale, parmi les premières observations du continent.",
     "de": "Die russische Expedition unter Bellingshausen und Lasarew erblickt das Schelfeis des Kontinents, eine der ersten Sichtungen."
+   }
+  },
+  {
+   "year": 1932,
+   "md": "01-28",
+   "title": {
+    "it": "Inizia la battaglia di Shanghai",
+    "en": "Battle of Shanghai begins",
+    "es": "Comienza la batalla de Shanghái",
+    "fr": "Début de la bataille de Shanghai",
+    "de": "Beginn der Schlacht um Shanghai"
+   },
+   "text": {
+    "it": "Le forze giapponesi attaccano la città cinese in un conflitto che coinvolge anche l’area circostante.",
+    "en": "Japanese forces attack the Chinese city in a conflict that also involves the surrounding area.",
+    "es": "Las fuerzas japonesas atacan la ciudad china en un conflicto que afecta también a su entorno.",
+    "fr": "Les forces japonaises attaquent la ville chinoise dans un conflit qui touche aussi sa région.",
+    "de": "Japanische Truppen greifen die chinesische Stadt an, ein Konflikt, der auch das Umland erfasst."
    }
   },
   {
@@ -469,6 +631,24 @@
    }
   },
   {
+   "year": 1945,
+   "md": "02-04",
+   "title": {
+    "it": "Inizia la Conferenza di Yalta",
+    "en": "Yalta Conference begins",
+    "es": "Comienza la Conferencia de Yalta",
+    "fr": "Début de la conférence de Yalta",
+    "de": "Beginn der Konferenz von Jalta"
+   },
+   "text": {
+    "it": "Roosevelt, Churchill e Stalin si incontrano in Crimea per decidere l’assetto dell’Europa dopo la guerra.",
+    "en": "Roosevelt, Churchill and Stalin meet in Crimea to decide Europe’s post-war arrangements.",
+    "es": "Roosevelt, Churchill y Stalin se reúnen en Crimea para decidir el orden de Europa tras la guerra.",
+    "fr": "Roosevelt, Churchill et Staline se réunissent en Crimée pour décider de l’organisation de l’Europe d’après-guerre.",
+    "de": "Roosevelt, Churchill und Stalin treffen sich auf der Krim, um über die Nachkriegsordnung Europas zu beraten."
+   }
+  },
+  {
    "year": 1783,
    "md": "02-05",
    "title": {
@@ -520,6 +700,42 @@
     "es": "La sacudida más fuerte de la secuencia sísmica de Misuri sacude el centro de Estados Unidos y altera el curso del Misisipi.",
     "fr": "La secousse la plus forte de la séquence sismique du Missouri ébranle le centre des États-Unis et perturbe le cours du Mississippi.",
     "de": "Der stärkste Stoß der Erdbebenserie in Missouri erschüttert die Zentral-USA und stört den Lauf des Mississippi."
+   }
+  },
+  {
+   "year": 1887,
+   "md": "02-08",
+   "title": {
+    "it": "Il Dawes Act",
+    "en": "The Dawes Act",
+    "es": "La Ley Dawes",
+    "fr": "Le Dawes Act",
+    "de": "Der Dawes Act"
+   },
+   "text": {
+    "it": "Negli Stati Uniti una legge divide le terre delle riserve native americane in lotti individuali, riducendole molto.",
+    "en": "In the United States a law splits Native American reservation lands into individual allotments, greatly reducing them.",
+    "es": "En Estados Unidos una ley divide las tierras de las reservas nativas en parcelas individuales, reduciéndolas mucho.",
+    "fr": "Aux États-Unis, une loi divise les terres des réserves amérindiennes en lots individuels, les réduisant fortement.",
+    "de": "In den USA teilt ein Gesetz das Land der indigenen Reservate in Einzelparzellen auf und verkleinert es stark."
+   }
+  },
+  {
+   "year": 1763,
+   "md": "02-10",
+   "title": {
+    "it": "Trattato di Parigi",
+    "en": "Treaty of Paris",
+    "es": "Tratado de París",
+    "fr": "Traité de Paris",
+    "de": "Frieden von Paris"
+   },
+   "text": {
+    "it": "Francia, Gran Bretagna e Spagna ridisegnano il controllo di vasti territori del Nord America e delle colonie.",
+    "en": "France, Britain and Spain redraw the control of vast territories in North America and the colonies.",
+    "es": "Francia, Gran Bretaña y España redibujan el control de vastos territorios de Norteamérica y de las colonias.",
+    "fr": "La France, la Grande-Bretagne et l’Espagne redessinent le contrôle de vastes territoires d’Amérique du Nord et des colonies.",
+    "de": "Frankreich, Großbritannien und Spanien ordnen die Herrschaft über weite Gebiete Nordamerikas und der Kolonien neu."
    }
   },
   {
@@ -610,6 +826,24 @@
     "es": "Howard Carter abre en el Valle de los Reyes, en Egipto, la cámara sepulcral del faraón.",
     "fr": "Howard Carter ouvre la chambre funéraire du pharaon dans la Vallée des Rois, en Égypte.",
     "de": "Howard Carter öffnet im Tal der Könige in Ägypten die Grabkammer des Pharaos."
+   }
+  },
+  {
+   "year": 1930,
+   "md": "02-18",
+   "title": {
+    "it": "Tombaugh individua Plutone",
+    "en": "Tombaugh spots Pluto",
+    "es": "Tombaugh localiza Plutón",
+    "fr": "Tombaugh repère Pluton",
+    "de": "Tombaugh erkennt Pluto"
+   },
+   "text": {
+    "it": "Dall’Osservatorio Lowell, in Arizona, l’astronomo Clyde Tombaugh riconosce Plutone su due lastre fotografiche.",
+    "en": "At the Lowell Observatory in Arizona, astronomer Clyde Tombaugh recognises Pluto on two photographic plates.",
+    "es": "En el Observatorio Lowell, en Arizona, el astrónomo Clyde Tombaugh reconoce Plutón en dos placas fotográficas.",
+    "fr": "À l’observatoire Lowell, en Arizona, l’astronome Clyde Tombaugh reconnaît Pluton sur deux plaques photographiques.",
+    "de": "Am Lowell-Observatorium in Arizona erkennt der Astronom Clyde Tombaugh Pluto auf zwei Fotoplatten."
    }
   },
   {
@@ -847,6 +1081,24 @@
    }
   },
   {
+   "year": 1966,
+   "md": "03-08",
+   "title": {
+    "it": "Esplode la Colonna di Nelson a Dublino",
+    "en": "Nelson’s Pillar blown up in Dublin",
+    "es": "Vuela la Columna de Nelson en Dublín",
+    "fr": "Destruction de la colonne Nelson à Dublin",
+    "de": "Nelsonsäule in Dublin gesprengt"
+   },
+   "text": {
+    "it": "Un attentato distrugge il monumento che sovrastava O’Connell Street, nel centro della capitale irlandese.",
+    "en": "A bomb destroys the monument that towered over O’Connell Street in the centre of the Irish capital.",
+    "es": "Un atentado destruye el monumento que dominaba O’Connell Street, en el centro de la capital irlandesa.",
+    "fr": "Un attentat détruit le monument qui dominait O’Connell Street, au centre de la capitale irlandaise.",
+    "de": "Ein Anschlag zerstört das Denkmal, das über der O’Connell Street im Zentrum der irischen Hauptstadt aufragte."
+   }
+  },
+  {
    "year": 1847,
    "md": "03-09",
    "title": {
@@ -916,6 +1168,42 @@
     "es": "Gandhi parte de Sabarmati hacia la costa de Dandi para protestar contra el monopolio británico de la sal.",
     "fr": "Gandhi part de Sabarmati vers la côte de Dandi pour protester contre le monopole britannique du sel.",
     "de": "Gandhi bricht von Sabarmati zur Küste bei Dandi auf, um gegen das britische Salzmonopol zu protestieren."
+   }
+  },
+  {
+   "year": 1903,
+   "md": "03-14",
+   "title": {
+    "it": "Pelican Island, primo rifugio faunistico",
+    "en": "Pelican Island, first wildlife refuge",
+    "es": "Pelican Island, primer refugio de fauna",
+    "fr": "Pelican Island, premier refuge faunique",
+    "de": "Pelican Island, erstes Wildschutzgebiet"
+   },
+   "text": {
+    "it": "Theodore Roosevelt istituisce in Florida il primo rifugio federale per la fauna selvatica degli Stati Uniti.",
+    "en": "Theodore Roosevelt establishes in Florida the first federal wildlife refuge in the United States.",
+    "es": "Theodore Roosevelt crea en Florida el primer refugio federal de fauna silvestre de Estados Unidos.",
+    "fr": "Theodore Roosevelt crée en Floride le premier refuge fédéral pour la faune sauvage des États-Unis.",
+    "de": "Theodore Roosevelt richtet in Florida das erste staatliche Wildschutzgebiet der USA ein."
+   }
+  },
+  {
+   "year": 1493,
+   "md": "03-15",
+   "title": {
+    "it": "Colombo torna dal primo viaggio",
+    "en": "Columbus returns from his first voyage",
+    "es": "Colón regresa de su primer viaje",
+    "fr": "Colomb rentre de son premier voyage",
+    "de": "Kolumbus kehrt von der ersten Reise zurück"
+   },
+   "text": {
+    "it": "Dopo i Caraibi e le Americhe, la spedizione approda a Palos, in Spagna, e la notizia fa il giro d’Europa.",
+    "en": "After the Caribbean and the Americas, the expedition reaches Palos, Spain, and the news spreads across Europe.",
+    "es": "Tras el Caribe y las Américas, la expedición llega a Palos, en España, y la noticia recorre Europa.",
+    "fr": "Après les Caraïbes et les Amériques, l’expédition atteint Palos, en Espagne, et la nouvelle se répand en Europe.",
+    "de": "Nach der Karibik und Amerika erreicht die Expedition Palos in Spanien, und die Nachricht verbreitet sich in Europa."
    }
   },
   {
@@ -1009,6 +1297,24 @@
    }
   },
   {
+   "year": 1963,
+   "md": "03-21",
+   "title": {
+    "it": "Chiude il carcere di Alcatraz",
+    "en": "Alcatraz penitentiary closes",
+    "es": "Cierra la cárcel de Alcatraz",
+    "fr": "Fermeture de la prison d’Alcatraz",
+    "de": "Alcatraz wird geschlossen"
+   },
+   "text": {
+    "it": "Il penitenziario federale sull’isola della baia di San Francisco viene chiuso definitivamente.",
+    "en": "The federal penitentiary on the island in San Francisco Bay is closed for good.",
+    "es": "El penal federal de la isla de la bahía de San Francisco cierra definitivamente.",
+    "fr": "Le pénitencier fédéral de l’île de la baie de San Francisco ferme définitivement.",
+    "de": "Das Bundesgefängnis auf der Insel in der Bucht von San Francisco wird endgültig geschlossen."
+   }
+  },
+  {
    "year": 1989,
    "md": "03-24",
    "title": {
@@ -1024,6 +1330,42 @@
     "es": "El buque choca contra el arrecife Bligh, en el estrecho del Príncipe Guillermo, en Alaska, y vierte millones de litros de petróleo.",
     "fr": "Le navire heurte le récif Bligh, dans le détroit du Prince-William en Alaska, et déverse des millions de litres de pétrole.",
     "de": "Der Tanker rammt das Bligh Reef im Prince-William-Sund in Alaska und verliert Millionen Liter Öl."
+   }
+  },
+  {
+   "year": 1306,
+   "md": "03-25",
+   "title": {
+    "it": "Robert Bruce incoronato re di Scozia",
+    "en": "Robert the Bruce crowned King of Scots",
+    "es": "Robert Bruce coronado rey de Escocia",
+    "fr": "Robert Bruce couronné roi d’Écosse",
+    "de": "Robert Bruce zum König von Schottland gekrönt"
+   },
+   "text": {
+    "it": "Nell’abbazia di Scone, vicino a Perth, Robert Bruce viene incoronato durante la lotta per l’indipendenza scozzese.",
+    "en": "At Scone Abbey, near Perth, Robert the Bruce is crowned during Scotland’s struggle for independence.",
+    "es": "En la abadía de Scone, cerca de Perth, Robert Bruce es coronado durante la lucha por la independencia escocesa.",
+    "fr": "À l’abbaye de Scone, près de Perth, Robert Bruce est couronné pendant la lutte pour l’indépendance écossaise.",
+    "de": "In der Abtei Scone bei Perth wird Robert Bruce im Kampf um die schottische Unabhängigkeit gekrönt."
+   }
+  },
+  {
+   "year": 1957,
+   "md": "03-25",
+   "title": {
+    "it": "Firmati i Trattati di Roma",
+    "en": "Treaties of Rome signed",
+    "es": "Firmados los Tratados de Roma",
+    "fr": "Signature des traités de Rome",
+    "de": "Unterzeichnung der Römischen Verträge"
+   },
+   "text": {
+    "it": "Sei Paesi europei istituiscono a Roma la Comunità economica europea, base dell’attuale Unione europea.",
+    "en": "Six European countries set up the European Economic Community in Rome, the basis of today’s European Union.",
+    "es": "Seis países europeos crean en Roma la Comunidad Económica Europea, base de la actual Unión Europea.",
+    "fr": "Six pays européens instituent à Rome la Communauté économique européenne, base de l’actuelle Union européenne.",
+    "de": "Sechs europäische Staaten gründen in Rom die Europäische Wirtschaftsgemeinschaft, die Grundlage der heutigen EU."
    }
   },
   {
@@ -1132,6 +1474,24 @@
     "es": "El 31 de marzo de 1889 se inaugura en París la Torre Eiffel, de 300 metros: durante cuarenta años será la estructura más alta del mundo.",
     "fr": "Le 31 mars 1889, la tour Eiffel, haute de 300 mètres, est inaugurée à Paris : elle sera pendant quarante ans la structure la plus haute du monde.",
     "de": "Am 31. März 1889 wird in Paris der 300 Meter hohe Eiffelturm eingeweiht: Vierzig Jahre lang wird er das höchste Bauwerk der Welt sein."
+   }
+  },
+  {
+   "year": 1946,
+   "md": "04-01",
+   "title": {
+    "it": "Terremoto nelle Aleutine",
+    "en": "Aleutian Islands earthquake",
+    "es": "Terremoto en las Aleutianas",
+    "fr": "Séisme aux îles Aléoutiennes",
+    "de": "Erdbeben auf den Aleuten"
+   },
+   "text": {
+    "it": "Un forte sisma nell’arcipelago dell’Alaska genera uno tsunami che raggiunge le Hawaii e le colpisce duramente.",
+    "en": "A strong quake in Alaska’s archipelago generates a tsunami that reaches Hawaii and hits it hard.",
+    "es": "Un fuerte sismo en el archipiélago de Alaska genera un tsunami que llega a Hawái y la golpea con dureza.",
+    "fr": "Un fort séisme dans l’archipel d’Alaska provoque un tsunami qui atteint Hawaï et la frappe durement.",
+    "de": "Ein starkes Beben im Archipel Alaskas löst einen Tsunami aus, der Hawaii erreicht und schwer trifft."
    }
   },
   {
@@ -1315,6 +1675,24 @@
    }
   },
   {
+   "year": 1909,
+   "md": "04-11",
+   "title": {
+    "it": "Nasce Tel Aviv",
+    "en": "Tel Aviv is born",
+    "es": "Nace Tel Aviv",
+    "fr": "Naissance de Tel-Aviv",
+    "de": "Tel Aviv entsteht"
+   },
+   "text": {
+    "it": "Un gruppo di famiglie ebree sorteggia i lotti del quartiere Ahuzat Bayit, nucleo della futura Tel Aviv, vicino a Giaffa.",
+    "en": "A group of Jewish families draws lots for plots in the Ahuzat Bayit neighbourhood, the core of future Tel Aviv, near Jaffa.",
+    "es": "Un grupo de familias judías sortea las parcelas del barrio de Ahuzat Bayit, núcleo de la futura Tel Aviv, junto a Jaffa.",
+    "fr": "Un groupe de familles juives tire au sort les parcelles du quartier d’Ahuzat Bayit, noyau du futur Tel-Aviv, près de Jaffa.",
+    "de": "Eine Gruppe jüdischer Familien verlost die Grundstücke im Viertel Achusat Bajit, dem Kern des späteren Tel Aviv bei Jaffa."
+   }
+  },
+  {
    "year": 1961,
    "md": "04-12",
    "title": {
@@ -1495,6 +1873,24 @@
    }
   },
   {
+   "year": 1014,
+   "md": "04-23",
+   "title": {
+    "it": "Battaglia di Clontarf",
+    "en": "Battle of Clontarf",
+    "es": "Batalla de Clontarf",
+    "fr": "Bataille de Clontarf",
+    "de": "Schlacht von Clontarf"
+   },
+   "text": {
+    "it": "Presso Dublino il re irlandese Brian Boru affronta vichinghi e alleati: vince, ma muore nello scontro.",
+    "en": "Near Dublin the Irish king Brian Boru faces the Vikings and their allies: he wins but is killed in the fighting.",
+    "es": "Cerca de Dublín el rey irlandés Brian Boru se enfrenta a los vikingos y sus aliados: vence, pero muere en el combate.",
+    "fr": "Près de Dublin, le roi irlandais Brian Boru affronte les Vikings et leurs alliés : il l’emporte, mais meurt dans la bataille.",
+    "de": "Bei Dublin stellt sich der irische König Brian Boru den Wikingern und ihren Verbündeten: Er siegt, fällt aber im Kampf."
+   }
+  },
+  {
    "year": 1859,
    "md": "04-25",
    "title": {
@@ -1546,6 +1942,24 @@
     "es": "El navegante portugués muere en Mactán, en Filipinas; su expedición completará igualmente la primera vuelta al mundo.",
     "fr": "Le navigateur portugais est tué à Mactan, aux Philippines ; son expédition achèvera pourtant le premier tour du monde.",
     "de": "Der portugiesische Seefahrer wird auf Mactan auf den Philippinen getötet; seine Expedition vollendet dennoch die erste Weltumsegelung."
+   }
+  },
+  {
+   "year": 1947,
+   "md": "04-28",
+   "title": {
+    "it": "Parte la spedizione Kon-Tiki",
+    "en": "The Kon-Tiki expedition sets sail",
+    "es": "Parte la expedición Kon-Tiki",
+    "fr": "Départ de l’expédition Kon-Tiki",
+    "de": "Die Kon-Tiki-Expedition legt ab"
+   },
+   "text": {
+    "it": "Thor Heyerdahl salpa dal Perù su una zattera di balsa per dimostrare che si poteva attraversare il Pacifico.",
+    "en": "Thor Heyerdahl sails from Peru on a balsa raft to show that crossing the Pacific was possible.",
+    "es": "Thor Heyerdahl zarpa de Perú en una balsa para demostrar que se podía cruzar el Pacífico.",
+    "fr": "Thor Heyerdahl quitte le Pérou sur un radeau de balsa pour prouver qu’il était possible de traverser le Pacifique.",
+    "de": "Thor Heyerdahl fährt in Peru auf einem Balsafloß los, um zu zeigen, dass man den Pazifik überqueren konnte."
    }
   },
   {
@@ -1801,6 +2215,24 @@
    }
   },
   {
+   "year": 1935,
+   "md": "05-15",
+   "title": {
+    "it": "Inaugurata la metropolitana di Mosca",
+    "en": "Moscow Metro opens",
+    "es": "Se inaugura el metro de Moscú",
+    "fr": "Inauguration du métro de Moscou",
+    "de": "Eröffnung der Moskauer Metro"
+   },
+   "text": {
+    "it": "Entra in funzione la prima linea della metropolitana sovietica, celebre per le stazioni decorate come palazzi.",
+    "en": "The first line of the Soviet metro opens, famous for stations decorated like palaces.",
+    "es": "Entra en servicio la primera línea del metro soviético, famoso por sus estaciones decoradas como palacios.",
+    "fr": "La première ligne du métro soviétique entre en service, célèbre pour ses stations décorées comme des palais.",
+    "de": "Die erste Linie der sowjetischen Metro geht in Betrieb, berühmt für ihre wie Paläste gestalteten Stationen."
+   }
+  },
+  {
    "year": 1874,
    "md": "05-16",
    "title": {
@@ -2017,6 +2449,24 @@
    }
   },
   {
+   "year": 1787,
+   "md": "05-25",
+   "title": {
+    "it": "Si apre la Convenzione di Filadelfia",
+    "en": "Philadelphia Convention opens",
+    "es": "Se abre la Convención de Filadelfia",
+    "fr": "Ouverture de la Convention de Philadelphie",
+    "de": "Eröffnung des Verfassungskonvents in Philadelphia"
+   },
+   "text": {
+    "it": "A Filadelfia si riuniscono i delegati degli Stati americani per scrivere la Costituzione degli Stati Uniti.",
+    "en": "In Philadelphia delegates of the American states gather to draft the Constitution of the United States.",
+    "es": "En Filadelfia se reúnen los delegados de los estados para redactar la Constitución de Estados Unidos.",
+    "fr": "À Philadelphie, les délégués des États américains se réunissent pour rédiger la Constitution des États-Unis.",
+    "de": "In Philadelphia versammeln sich Delegierte der US-Bundesstaaten, um die Verfassung der Vereinigten Staaten zu entwerfen."
+   }
+  },
+  {
    "year": 1908,
    "md": "05-26",
    "title": {
@@ -2179,6 +2629,24 @@
    }
   },
   {
+   "year": 1967,
+   "md": "06-05",
+   "title": {
+    "it": "Inizia la Guerra dei Sei Giorni",
+    "en": "Six-Day War begins",
+    "es": "Comienza la Guerra de los Seis Días",
+    "fr": "Début de la guerre des Six Jours",
+    "de": "Beginn des Sechstagekrieges"
+   },
+   "text": {
+    "it": "Israele attacca Egitto, Siria e Giordania: il conflitto cambierà il controllo di Sinai, Cisgiordania e Golan.",
+    "en": "Israel attacks Egypt, Syria and Jordan; the conflict will change control of the Sinai, the West Bank and the Golan.",
+    "es": "Israel ataca a Egipto, Siria y Jordania; el conflicto cambiará el control del Sinaí, Cisjordania y los Altos del Golán.",
+    "fr": "Israël attaque l’Égypte, la Syrie et la Jordanie ; le conflit va modifier le contrôle du Sinaï, de la Cisjordanie et du Golan.",
+    "de": "Israel greift Ägypten, Syrien und Jordanien an; der Krieg verändert die Kontrolle über Sinai, Westjordanland und Golan."
+   }
+  },
+  {
    "year": 1523,
    "md": "06-06",
    "title": {
@@ -2248,6 +2716,24 @@
     "es": "China y el Reino Unido firman la convención que arrienda a Gran Bretaña durante 99 años los Nuevos Territorios alrededor de Hong Kong.",
     "fr": "La Chine et le Royaume-Uni signent la convention louant à la Grande-Bretagne pour 99 ans les Nouveaux Territoires autour de Hong Kong.",
     "de": "China und das Vereinigte Königreich unterzeichnen die Konvention, die Großbritannien die New Territories um Hongkong für 99 Jahre verpachtet."
+   }
+  },
+  {
+   "year": 1967,
+   "md": "06-10",
+   "title": {
+    "it": "Finisce la Guerra dei Sei Giorni",
+    "en": "Six-Day War ends",
+    "es": "Termina la Guerra de los Seis Días",
+    "fr": "Fin de la guerre des Six Jours",
+    "de": "Ende des Sechstagekrieges"
+   },
+   "text": {
+    "it": "Cessa il fuoco: Israele controlla ora il Sinai, la Cisgiordania, Gerusalemme Est, Gaza e il Golan.",
+    "en": "The ceasefire takes hold: Israel now controls the Sinai, the West Bank, East Jerusalem, Gaza and the Golan.",
+    "es": "Se declara el alto el fuego: Israel controla ahora el Sinaí, Cisjordania, Jerusalén Este, Gaza y el Golán.",
+    "fr": "Le cessez-le-feu entre en vigueur : Israël contrôle désormais le Sinaï, la Cisjordanie, Jérusalem-Est, Gaza et le Golan.",
+    "de": "Die Waffenruhe tritt in Kraft: Israel kontrolliert nun Sinai, Westjordanland, Ostjerusalem, Gaza und den Golan."
    }
   },
   {
@@ -3043,6 +3529,24 @@
    }
   },
   {
+   "year": 1298,
+   "md": "07-22",
+   "title": {
+    "it": "Battaglia di Falkirk",
+    "en": "Battle of Falkirk",
+    "es": "Batalla de Falkirk",
+    "fr": "Bataille de Falkirk",
+    "de": "Schlacht von Falkirk"
+   },
+   "text": {
+    "it": "In Scozia le truppe di Edoardo I d’Inghilterra sconfiggono l’esercito di William Wallace.",
+    "en": "In Scotland the troops of Edward I of England defeat William Wallace’s army.",
+    "es": "En Escocia las tropas de Eduardo I de Inglaterra derrotan al ejército de William Wallace.",
+    "fr": "En Écosse, les troupes d’Édouard Ier d’Angleterre battent l’armée de William Wallace.",
+    "de": "In Schottland besiegen die Truppen Eduards I. von England das Heer von William Wallace."
+   }
+  },
+  {
    "year": 1930,
    "md": "07-23",
    "title": {
@@ -3547,6 +4051,24 @@
    }
   },
   {
+   "year": 1868,
+   "md": "08-18",
+   "title": {
+    "it": "L’elio scoperto nella luce del Sole",
+    "en": "Helium found in sunlight",
+    "es": "El helio hallado en la luz del Sol",
+    "fr": "L’hélium découvert dans la lumière du Soleil",
+    "de": "Helium im Sonnenlicht entdeckt"
+   },
+   "text": {
+    "it": "Durante un’eclissi osservata in India, Jules Janssen individua una nuova riga spettrale: sarà l’elio.",
+    "en": "During an eclipse observed in India, Jules Janssen spots a new spectral line: it will prove to be helium.",
+    "es": "Durante un eclipse observado en la India, Jules Janssen detecta una nueva línea espectral: será el helio.",
+    "fr": "Pendant une éclipse observée en Inde, Jules Janssen repère une nouvelle raie spectrale : ce sera l’hélium.",
+    "de": "Bei einer Sonnenfinsternis in Indien entdeckt Jules Janssen eine neue Spektrallinie: das spätere Helium."
+   }
+  },
+  {
    "year": 1561,
    "md": "08-19",
    "title": {
@@ -3943,6 +4465,24 @@
    }
   },
   {
+   "year": 1509,
+   "md": "09-10",
+   "title": {
+    "it": "Il grande terremoto di Costantinopoli",
+    "en": "Great Constantinople earthquake",
+    "es": "El gran terremoto de Constantinopla",
+    "fr": "Le grand séisme de Constantinople",
+    "de": "Das große Erdbeben von Konstantinopel"
+   },
+   "text": {
+    "it": "Un violento sisma colpisce la città sul Bosforo, oggi Istanbul, e distrugge molti edifici e mura.",
+    "en": "A violent quake strikes the city on the Bosphorus, now Istanbul, destroying many buildings and walls.",
+    "es": "Un violento sismo golpea la ciudad del Bósforo, hoy Estambul, y destruye muchos edificios y murallas.",
+    "fr": "Un violent séisme frappe la ville du Bosphore, aujourd’hui Istanbul, détruisant de nombreux édifices et remparts.",
+    "de": "Ein heftiges Beben trifft die Stadt am Bosporus, das heutige Istanbul, und zerstört viele Gebäude und Mauern."
+   }
+  },
+  {
    "year": 1609,
    "md": "09-11",
    "title": {
@@ -4156,6 +4696,24 @@
     "es": "Irak invade Irán; entre las causas figuran la disputa fronteriza y el control del Shatt al-Arab.",
     "fr": "L’Irak envahit l’Iran ; parmi les causes figurent le différend frontalier et le contrôle du Chatt el-Arab.",
     "de": "Der Irak greift den Iran an; zu den Ursachen zählen der Grenzstreit und die Kontrolle über den Schatt al-Arab."
+   }
+  },
+  {
+   "year": 1846,
+   "md": "09-23",
+   "title": {
+    "it": "Scoperto Nettuno",
+    "en": "Neptune discovered",
+    "es": "Descubierto Neptuno",
+    "fr": "Découverte de Neptune",
+    "de": "Neptun entdeckt"
+   },
+   "text": {
+    "it": "Johann Galle lo osserva a Berlino nel punto indicato dai calcoli di Urbain Le Verrier.",
+    "en": "Johann Galle observes it in Berlin at the spot predicted by Urbain Le Verrier’s calculations.",
+    "es": "Johann Galle lo observa en Berlín en el punto indicado por los cálculos de Urbain Le Verrier.",
+    "fr": "Johann Galle l’observe à Berlin à l’endroit indiqué par les calculs d’Urbain Le Verrier.",
+    "de": "Johann Galle beobachtet ihn in Berlin an der Stelle, die Urbain Le Verrier berechnet hatte."
    }
   },
   {
@@ -4516,6 +5074,24 @@
     "es": "El presidente Wilson hace volar a distancia el dique de Gamboa: el agua llena el corte Culebra y une los dos océanos.",
     "fr": "Le président Wilson fait sauter à distance la digue de Gamboa : l’eau remplit la tranchée de Culebra et relie les deux océans.",
     "de": "Präsident Wilson sprengt aus der Ferne den Gamboa-Damm: Wasser füllt den Culebra-Einschnitt und verbindet die beiden Ozeane."
+   }
+  },
+  {
+   "year": 1899,
+   "md": "10-11",
+   "title": {
+    "it": "Inizia la seconda guerra boera",
+    "en": "Second Boer War begins",
+    "es": "Comienza la segunda guerra bóer",
+    "fr": "Début de la seconde guerre des Boers",
+    "de": "Beginn des Zweiten Burenkrieges"
+   },
+   "text": {
+    "it": "Tra le repubbliche boere e l’Impero britannico scoppia in Sudafrica un conflitto che coinvolge tutta l’Africa australe.",
+    "en": "A conflict between the Boer republics and the British Empire breaks out in South Africa, affecting the whole of southern Africa.",
+    "es": "Estalla en Sudáfrica un conflicto entre las repúblicas bóeres y el Imperio británico que afecta a toda el África austral.",
+    "fr": "Un conflit éclate en Afrique du Sud entre les républiques boers et l’Empire britannique, touchant toute l’Afrique australe.",
+    "de": "In Südafrika bricht ein Krieg zwischen den Burenrepubliken und dem Britischen Empire aus, der das ganze südliche Afrika betrifft."
    }
   },
   {
@@ -5722,6 +6298,24 @@
     "es": "El Parlamento finlandés aprueba la declaración de independencia de Rusia.",
     "fr": "Le Parlement finlandais approuve la déclaration d’indépendance vis-à-vis de la Russie.",
     "de": "Das finnische Parlament billigt die Unabhängigkeitserklärung von Russland."
+   }
+  },
+  {
+   "year": 1941,
+   "md": "12-07",
+   "title": {
+    "it": "Attacco a Pearl Harbor",
+    "en": "Attack on Pearl Harbor",
+    "es": "Ataque a Pearl Harbor",
+    "fr": "Attaque de Pearl Harbor",
+    "de": "Angriff auf Pearl Harbor"
+   },
+   "text": {
+    "it": "Le forze giapponesi attaccano la base navale americana alle Hawaii e allargano la guerra al Pacifico.",
+    "en": "Japanese forces attack the American naval base in Hawaii, widening the war across the Pacific.",
+    "es": "Las fuerzas japonesas atacan la base naval estadounidense en Hawái y extienden la guerra al Pacífico.",
+    "fr": "Les forces japonaises attaquent la base navale américaine à Hawaï et étendent la guerre au Pacifique.",
+    "de": "Japanische Streitkräfte greifen den US-Marinestützpunkt auf Hawaii an und weiten den Krieg auf den Pazifik aus."
    }
   },
   {
